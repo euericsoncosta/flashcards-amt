@@ -1,0 +1,230 @@
+"use strict";
+/* Flashcards AMT: revisão espaçada simples, guardada no próprio aparelho. */
+const PROVA = "2027-03-20";            // data da prova (ano-mês-dia)
+const LOTE = 20;                       // cartões por rodada
+const ESPERA = [2, 5, 10, 20, 30];      // dias até o cartão voltar, a cada acerto seguido
+const PESO = { "Trânsito": 4, "Direito e ética": 2, "Conhecimentos comuns": 2 }; // sorteio de novos; o que não está aqui fica fora da revisão do dia
+const CHAVE = "flashcards-amt-v1";
+
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const semAcento = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const hoje = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+const plural = (n, um, varios) => n + " " + (n === 1 ? um : varios);
+function hash(s) { let h = 5381; for (const c of s) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); }
+function embaralha(v) { v = v.slice(); for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; }
+
+/* ---------- dados ---------- */
+const ITENS = [], PORID = {};
+AREAS.forEach(a => a.temas.forEach(t => t.cards.forEach(c => ITENS.push({ id: a.id + hash(c[0]), area: a, tema: t.nome, p: c[0], r: c[1] }))));
+QUESTOES.forEach(q => ITENS.push({ id: "q" + hash(q.p + q.o.join()), area: AREAS.find(a => a.id === q.a), tema: "Questão", q, p: q.p, r: q.r }));
+ITENS.forEach(i => PORID[i.id] = i);
+
+let mem = { v: 1, s: {} };             // s[id] = { b: acertos seguidos, d: dia em que volta, e: errou na última vez }
+let gravou = true;
+try { const x = JSON.parse(localStorage.getItem(CHAVE)); if (x && x.s) mem = x; } catch (e) { gravou = false; }
+function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(mem)); } catch (e) { gravou = false; } }
+const est = i => mem.s[i.id];
+const vencido = i => est(i) && est(i).d <= hoje();
+const sabido = i => est(i) && est(i).b >= 2;
+function anotar(i, nota) {
+  const b = est(i) ? est(i).b : 0;
+  if (nota === 0) mem.s[i.id] = { b: 0, d: hoje(), e: 1 };
+  if (nota === 1) mem.s[i.id] = { b: Math.min(b, 1), d: hoje() + 1 };
+  if (nota === 2 && !(est(i) && est(i).d > hoje())) mem.s[i.id] = { b: b + 1, d: hoje() + ESPERA[Math.min(b, ESPERA.length - 1)] };
+  salvar();
+}
+function sorteiaNovos(lista, n) {      // mistura áreas conforme o peso
+  const g = {}; embaralha(lista).forEach(i => (g[i.area.grupo] = g[i.area.grupo] || []).push(i));
+  const out = [];
+  while (out.length < n) {
+    const vivos = Object.keys(g).filter(k => g[k].length && PESO[k]); if (!vivos.length) break;
+    let r = Math.random() * vivos.reduce((s, k) => s + PESO[k], 0), k = vivos[0];
+    for (const x of vivos) { r -= PESO[x]; if (r <= 0) { k = x; break; } }
+    out.push(g[k].pop());
+  }
+  return out;
+}
+
+/* ---------- navegação ---------- */
+let fila = null, temasSel = new Set(), areaSel = null, aviso = "";
+function ir(h) { if (location.hash === h) desenha(); else location.hash = h; }
+addEventListener("hashchange", desenha);
+function desenha() {
+  const [, tela, id] = location.hash.split("/");
+  const area = AREAS.find(a => a.id === id);
+  scrollTo(0, 0);
+  if (tela === "rodada" && fila) return telaRodada();
+  if (tela === "area" && area) return telaArea(area);
+  if (tela === "ler" && area) return telaLer(area);
+  if (tela === "busca") return telaBusca();
+  telaInicio();
+}
+const liga = (sel, f) => app.querySelectorAll(sel).forEach(e => e.addEventListener("click", () => f(e)));
+
+/* ---------- início ---------- */
+function telaInicio() {
+  document.title = "Flashcards AMT";
+  const vistos = ITENS.filter(est), rever = ITENS.filter(vencido), novos = ITENS.filter(i => !est(i) && !i.q && PESO[i.area.grupo]);
+  const [a, m, d] = PROVA.split("-").map(Number), faltam = Math.floor(Date.UTC(a, m - 1, d) / 864e5) - hoje();
+  const grupos = [...new Set(AREAS.map(x => x.grupo))];
+  app.innerHTML = `
+  <header class="topo"><h1>Flashcards AMT</h1><p>${faltam > 1 ? `Faltam ${faltam} dias<br>para a prova` : faltam === 1 ? "A prova é amanhã" : faltam === 0 ? "A prova é hoje" : ""}</p></header>
+  <section class="placa" aria-label="Revisão do dia"><div class="filete">
+    <div class="destino"><span>Para rever hoje</span><b>${rever.length}</b></div>
+    <div class="destino"><span>Ainda não vistos</span><b>${novos.length}</b></div>
+    <button class="seguir" id="dia" ${rever.length + novos.length ? "" : "disabled"}>Revisar agora<small>rodada de ${Math.min(LOTE, rever.length + novos.length)} cartões, com todas as áreas</small></button>
+  </div></section>
+  ${gravou ? "" : `<p class="aviso">Este navegador não está guardando o progresso. Abra o app fora da janela anônima.</p>`}
+  ${grupos.map(g => `<h2>${esc(g)}</h2><ul class="lista">${AREAS.filter(x => x.grupo === g).map(x => {
+    const c = ITENS.filter(i => i.area === x), s = c.filter(sabido).length, v = c.filter(vencido).length;
+    return `<li><button class="linha" data-a="${x.id}"><strong>${esc(x.nome)}</strong><span>${v ? plural(v, "para rever", "para rever") : `${s} de ${c.length}`}</span><div class="faixa" role="img" aria-label="${s} de ${c.length} aprendidos"><i style="width:${100 * s / c.length}%"></i></div></button></li>`;
+  }).join("")}</ul>`).join("")}
+  <h2>Buscar e guardar</h2>
+  <div class="acoes"><button id="busca">Buscar cartão</button><button id="exp">Salvar cópia do progresso</button><button id="imp">Restaurar cópia</button><button id="zera">Zerar progresso</button></div>
+  <input type="file" id="arq" accept="application/json,.json" hidden aria-label="Arquivo da cópia">
+  <p class="aviso" role="status">${esc(aviso)}</p>
+  <p class="rodape">Um cartão conta como aprendido depois de dois acertos seguidos em dias diferentes. Você já viu ${vistos.length} de ${ITENS.length}. O progresso fica só neste aparelho.</p>`;
+  aviso = "";
+  liga("#dia", () => { const r = embaralha(rever).slice(0, LOTE); comecar(embaralha([...r, ...sorteiaNovos(novos, LOTE - r.length)]), "Revisão do dia", "#/"); });
+  liga("[data-a]", e => ir("#/area/" + e.dataset.a));
+  liga("#busca", () => ir("#/busca"));
+  liga("#exp", () => {
+    const u = URL.createObjectURL(new Blob([JSON.stringify(mem)], { type: "application/json" })), l = document.createElement("a");
+    l.href = u; l.download = "progresso-flashcards-amt.json"; l.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+  });
+  const arq = app.querySelector("#arq");
+  liga("#imp", () => arq.click());
+  arq.addEventListener("change", async () => {
+    try { const x = JSON.parse(await arq.files[0].text()); if (!x || typeof x.s !== "object" || !x.s) throw 0; mem = { v: 1, s: x.s }; salvar(); aviso = "Progresso restaurado."; }
+    catch (e) { aviso = "Esse arquivo não é uma cópia do progresso. Escolha o arquivo progresso-flashcards-amt.json."; }
+    telaInicio();
+  });
+  liga("#zera", e => {
+    if (!e.dataset.ok) { e.dataset.ok = 1; e.textContent = "Tocar de novo para zerar tudo"; return; }
+    mem = { v: 1, s: {} }; salvar(); aviso = "Progresso zerado."; telaInicio();
+  });
+}
+
+/* ---------- área ---------- */
+function telaArea(a) {
+  document.title = a.nome;
+  if (areaSel !== a) { areaSel = a; temasSel = new Set(); }
+  const doTema = i => i.area === a && !i.q && (!temasSel.size || temasSel.has(i.tema));
+  const c = ITENS.filter(doTema), rever = c.filter(vencido), novos = c.filter(i => !est(i)), erros = c.filter(i => est(i) && est(i).e);
+  const q = ITENS.filter(i => i.area === a && i.q), qf = q.filter(i => !est(i) || vencido(i));
+  const n = Math.min(LOTE, rever.length + novos.length);
+  app.innerHTML = `
+  <button class="volta" id="v">Voltar ao início</button>
+  <section class="placa"><div class="filete">
+    <h1>${esc(a.nome)}</h1>
+    <div class="destino" style="margin-top:10px"><span>Para rever hoje</span><b>${rever.length}</b></div>
+    <div class="destino"><span>Ainda não vistos</span><b>${novos.length}</b></div>
+    <button class="seguir" id="e" ${n ? "" : "disabled"}>${n ? `Revisar ${plural(n, "cartão", "cartões")}` : "Tudo em dia aqui"}</button>
+  </div></section>
+  <h2>Temas</h2><p class="dica">Toque para estudar só alguns.</p>
+  <div class="temas">${a.temas.map((t, k) => `<button data-t="${k}" aria-pressed="${temasSel.has(t.nome)}">${esc(t.nome)} (${t.cards.length})</button>`).join("")}</div>
+  <h2>Outras formas de estudar</h2>
+  <div class="modos">
+    <button class="modo" id="er" ${erros.length ? "" : "disabled"}>Só os que errei <span>${erros.length}</span></button>
+    <button class="modo" id="td">Repassar todos, embaralhados <span>${c.length}</span></button>
+    ${q.length ? `<button class="modo" id="qu">Questões de múltipla escolha <span>${qf.length ? `${qf.length} pendentes` : `refazer ${q.length}`}</span></button>` : ""}
+    <button class="modo" id="le">Ler em lista <span>${c.length}</span></button>
+  </div>`;
+  const volta = "#/area/" + a.id;
+  liga("#v", () => ir("#/"));
+  liga("[data-t]", e => { const t = a.temas[e.dataset.t].nome, y = scrollY; temasSel.has(t) ? temasSel.delete(t) : temasSel.add(t); telaArea(a); scrollTo(0, y); app.querySelector(`[data-t="${e.dataset.t}"]`).focus({ preventScroll: true }); });
+  liga("#e", () => { const r = embaralha(rever).slice(0, LOTE); comecar(embaralha([...r, ...embaralha(novos).slice(0, LOTE - r.length)]), a.nome, volta); });
+  liga("#er", () => comecar(embaralha(erros).slice(0, LOTE), a.nome, volta));
+  liga("#td", () => comecar(embaralha(c), a.nome, volta));
+  liga("#qu", () => comecar(embaralha(qf.length ? qf : q).slice(0, LOTE), a.nome, volta));
+  liga("#le", () => ir("#/ler/" + a.id));
+}
+const itemLista = (i, onde) => `<dt>${onde ? `<small>${esc(i.area.nome)}, ${esc(i.tema)}</small>` : ""}${esc(i.p)}</dt><dd>${esc(i.r)}</dd>`;
+function telaLer(a) {
+  const ts = a.temas.filter(t => areaSel !== a || !temasSel.size || temasSel.has(t.nome));
+  app.innerHTML = `<button class="volta" id="v">Voltar para ${esc(a.nome)}</button><h1>${esc(a.nome)}</h1>
+  ${ts.map(t => `<h2>${esc(t.nome)}</h2><dl class="ler">${t.cards.map(c => itemLista({ p: c[0], r: c[1] })).join("")}</dl>`).join("")}`;
+  liga("#v", () => ir("#/area/" + a.id));
+}
+function telaBusca() {
+  app.innerHTML = `<button class="volta" id="v">Voltar ao início</button><h1 style="margin-bottom:12px">Buscar cartão</h1>
+  <input type="search" id="b" placeholder="Exemplo: remoção, CONT.SES, crase" aria-label="Palavra para buscar"><div id="res" aria-live="polite"></div>`;
+  liga("#v", () => ir("#/"));
+  const b = app.querySelector("#b"), res = app.querySelector("#res"); b.focus();
+  b.addEventListener("input", () => {
+    const w = semAcento(b.value).split(/\s+/).filter(Boolean);
+    if (!w.length || w.join("").length < 2) { res.innerHTML = ""; return; }
+    const r = ITENS.filter(i => !i.q && (t => w.every(x => t.includes(x)))(semAcento(i.p + " " + i.r)));
+    res.innerHTML = r.length ? `<p class="dica" style="margin-top:12px">${plural(r.length, "cartão", "cartões")}${r.length > 60 ? ", mostrando 60" : ""}</p><dl class="ler">${r.slice(0, 60).map(i => itemLista(i, true)).join("")}</dl>` : `<p class="dica" style="margin-top:12px">Nenhum cartão com essas palavras. Tente uma só.</p>`;
+  });
+}
+
+/* ---------- rodada ---------- */
+function comecar(itens, nome, volta) {
+  if (!itens.length) return;
+  fila = { itens, total: itens.length, nome, volta, k: 0, notas: [], repete: [], erros: [], virado: false, fim: false };
+  ir("#/rodada");
+}
+function telaRodada() {
+  const f = fila; document.title = f.nome;
+  if (f.k >= f.itens.length) return telaFim();
+  const i = f.itens[f.k], extra = f.k >= f.total, seg = Math.min(f.total, 40);
+  const marca = n => n === 2 ? "ok" : n === 1 ? "quase" : "erro";
+  const barra = f.total <= 40 ? Array.from({ length: seg }, (_, x) => `<i class="${x < f.notas.length ? marca(f.notas[x]) : x === f.k ? "agora" : ""}"></i>`).join("") : `<i class="ok" style="flex:${f.k}"></i><i style="flex:${Math.max(0, f.total - f.k)}"></i>`;
+  const cab = `<div class="topo" style="margin-bottom:4px"><button class="volta" id="v">Encerrar</button><p>${extra ? "Repetindo os que errou" : `${f.k + 1} de ${f.total}`}</p></div><div class="pista" aria-hidden="true">${barra}</div>`;
+  const onde = f.nome === i.area.nome ? i.tema : `${i.area.nome}, ${i.tema.toLowerCase() === "questão" ? "questão" : i.tema}`;
+  if (i.q) {
+    app.innerHTML = `<div class="sessao">${cab}<div class="questao"><p class="dica">${esc(i.area.nome)}</p>
+    ${i.q.t ? `<details><summary>Texto da questão</summary><p>${esc(i.q.t)}</p></details>` : ""}
+    <p class="enun">${esc(i.p)}</p><div class="alts">${i.q.o.map((o, x) => `<button class="alt" data-o="${x}"><b>${"ABCDE"[x]}</b><span>${esc(o)}</span></button>`).join("")}</div><div id="com" aria-live="polite"></div></div></div>`;
+    liga("[data-o]", e => {
+      const x = +e.dataset.o, ok = x === i.q.c; registrar(i, ok ? 2 : 0, extra);
+      app.querySelectorAll(".alt").forEach((b, y) => { b.disabled = true;
+        if (y === i.q.c) { b.classList.add("certa"); b.insertAdjacentHTML("beforeend", "<em>Correta</em>"); }
+        else if (y === x) { b.classList.add("errada"); b.insertAdjacentHTML("beforeend", "<em>Sua resposta</em>"); } });
+      const com = app.querySelector("#com");
+      com.innerHTML = `<p class="coment"><strong>${ok ? "Certo." : `Errado. É a ${"ABCDE"[i.q.c]}.`}</strong> ${esc(i.r)}</p><button class="mostrar" id="p">Próxima</button>`;
+      liga("#p", proximo); com.scrollIntoView({ block: "nearest" }); app.querySelector("#p").focus({ preventScroll: true });
+    });
+  } else {
+    app.innerHTML = `<div class="sessao">${cab}<button class="vira" id="c" aria-label="Pergunta: ${esc(i.p)} Tocar para ver a resposta.">
+      <span class="lado frente"><span><span class="onde">${esc(onde)}</span><span class="perg">${esc(i.p)}</span><span class="toque">Tente responder antes de virar</span></span></span>
+      <span class="lado verso" aria-hidden="true"><span><span class="lembra">${esc(i.p)}</span><span class="resp">${esc(i.r)}</span></span></span></button>
+      <p id="fala" role="status" style="position:absolute;left:-9999px"></p>
+      <div id="botoes"><button class="mostrar" id="m">Mostrar resposta</button></div></div>`;
+    const c = app.querySelector("#c");
+    const vira = () => {
+      c.classList.toggle("virado"); if (f.virado) return; f.virado = true;
+      app.querySelector("#fala").textContent = "Resposta: " + i.r; c.setAttribute("aria-label", "Virar o cartão");
+      const b = est(i) ? est(i).b : 0, dias = ESPERA[Math.min(b, ESPERA.length - 1)];
+      app.querySelector("#botoes").innerHTML = `<div class="semaforo"><button class="s0" data-n="0">Errei<small>volta já</small></button><button class="s1" data-n="1">Quase<small>volta amanhã</small></button><button class="s2" data-n="2">Acertei<small>volta em ${plural(dias, "dia", "dias")}</small></button></div>`;
+      liga("[data-n]", e => { registrar(i, +e.dataset.n, extra); proximo(); });
+    };
+    f.virado = false; liga("#c", vira); liga("#m", vira);
+  }
+  liga("#v", () => { if (f.notas.length) { f.itens.length = f.k; f.fim = true; telaFim(); } else { fila = null; ir(f.volta); } });
+}
+function registrar(i, n, extra) {
+  // na repetição do mesmo dia, o acerto só tira o cartão da fila: ele volta amanhã
+  if (extra && n === 2) { mem.s[i.id] = { b: 0, d: hoje() + 1, e: 1 }; salvar(); } else anotar(i, n);
+  if (!extra) fila.notas.push(n);
+  if (n === 0) { fila.itens.push(i); if (!extra) fila.erros.push(i); }
+}
+function proximo() { fila.k++; scrollTo(0, 0); telaRodada(); }
+function telaFim() {
+  const f = fila, n = x => f.notas.filter(y => y === x).length;
+  app.innerHTML = `<h1>Rodada concluída</h1><p class="dica">${esc(f.nome)}, ${plural(f.notas.length, "cartão", "cartões")}</p>
+  <div class="placar"><div class="s0"><b>${n(0)}</b>errei</div><div class="s1"><b>${n(1)}</b>quase</div><div class="s2"><b>${n(2)}</b>acertei</div></div>
+  <button class="mostrar" id="o">${f.volta === "#/" ? "Ir para o início" : "Voltar para a área"}</button>
+  ${f.erros.length ? `<h2>Para olhar de novo</h2><dl class="ler">${f.erros.map(i => itemLista(i.q ? { ...i, r: `${"ABCDE"[i.q.c]}) ${i.q.o[i.q.c]}\n${i.r}` } : i, true)).join("")}</dl>` : ""}`;
+  liga("#o", () => { fila = null; ir(f.volta); });
+}
+addEventListener("keydown", e => {
+  if (!fila || e.ctrlKey || e.metaKey || e.altKey) return;
+  const b = app.querySelector({ "1": '[data-n="0"]', "2": '[data-n="1"]', "3": '[data-n="2"]' }[e.key] || "x-nada"); if (b) b.click();
+});
+
+if (location.hash === "#/rodada") history.replaceState(null, "", "#/");
+desenha();
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost") && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register("sw.js").catch(() => {});
