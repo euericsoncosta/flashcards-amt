@@ -20,9 +20,10 @@ AREAS.forEach(a => a.temas.forEach(t => t.cards.forEach(c => ITENS.push({ id: a.
 QUESTOES.forEach(q => ITENS.push({ id: "q" + hash(q.p + q.o.join()), area: AREAS.find(a => a.id === q.a), tema: "Questão", q, p: q.p, r: q.r }));
 ITENS.forEach(i => PORID[i.id] = i);
 
-let mem = { v: 1, s: {} };             // s[id] = { b: acertos seguidos, d: dia em que volta, e: errou na última vez }
+let mem = { v: 1, s: {}, p: {} };             // s[id] = { b: acertos seguidos, d: dia em que volta, e: errou na última vez }
+                                       // p[data] = 1: dia do plano marcado como feito
 let gravou = true;
-try { const x = JSON.parse(localStorage.getItem(CHAVE)); if (x && x.s) mem = x; } catch (e) { gravou = false; }
+try { const x = JSON.parse(localStorage.getItem(CHAVE)); if (x && x.s) mem = x; if (!mem.p) mem.p = {}; } catch (e) { gravou = false; }
 function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(mem)); } catch (e) { gravou = false; } }
 const est = i => mem.s[i.id];
 const vencido = i => est(i) && est(i).d <= hoje();
@@ -58,9 +59,60 @@ function desenha() {
   if (tela === "area" && area) return telaArea(area);
   if (tela === "ler" && area) return telaLer(area);
   if (tela === "busca") return telaBusca();
+  if (tela === "plano") return telaPlano();
   telaInicio();
 }
 const liga = (sel, f) => app.querySelectorAll(sel).forEach(e => e.addEventListener("click", () => f(e)));
+
+/* ---------- plano de estudo ---------- */
+const AULA = "https://triboconcursos.com.br/aluno/conteudo/conteudo/379074/";
+const diaNum = s => { const [a, m, d] = s.split("-").map(Number); return Math.floor(Date.UTC(a, m - 1, d) / 864e5); };
+const SEMANA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+const semana = n => SEMANA[(n + 4) % 7];
+const curta = n => new Date(n * 864e5).toISOString().slice(5, 10).split("-").reverse().join("/");
+const cartasDoDia = x => ITENS.filter(i => !i.q && (x.a[0] === "erros" ? est(i) && est(i).e : x.a.includes(i.area.id)));
+function detalheDia(x) {
+  const rot = x.h === 2 ? ["1ª hora", "2ª hora"] : x.h === 3 ? ["Primeiro", "Depois"] : [];
+  const nomes = x.a[0] === "erros" ? "os que você errou" : x.a.map(k => AREAS.find(a => a.id === k).nome).join(" e ");
+  return `<dl class="horas">${x.f.map((t, k) => `<div>${rot[k] ? `<dt>${rot[k]}</dt>` : ""}<dd>${esc(t)}</dd></div>`).join("")}</dl>
+  ${(x.v || []).map(([g, l]) => `<p class="aulas"><span>Aulas, ${esc(g)}:</span> ${l.map(([n, id]) => `<a href="${AULA}${id}" target="_blank" rel="noopener">${esc(/^\d+$/.test(n) ? "aula " + n : n === "única" ? "aula única" : n)}</a>`).join(" ")}</p>`).join("")}
+  ${x.o ? `<p class="dica">${esc(x.o)}</p>` : ""}
+  ${x.a.length ? `<button class="modo cards" data-c="${x.d}" ${cartasDoDia(x).length ? "" : "disabled"}><span class="nome">Flashcards: ${esc(nomes)}</span><span>10 min</span></button>` : ""}`;
+}
+function ligaDia(refaz) {
+  liga("[data-c]", e => {
+    const c = cartasDoDia(PLANO.find(x => x.d === e.dataset.c)), rever = c.filter(vencido), novos = c.filter(i => !est(i));
+    const r = embaralha(rever).slice(0, LOTE), n = embaralha(novos).slice(0, LOTE - r.length);
+    comecar(embaralha(r.length + n.length ? [...r, ...n] : c).slice(0, LOTE), "Flashcards do plano", location.hash === "#/plano" ? "#/plano" : "#/");
+  });
+  app.querySelectorAll("[data-f]").forEach(e => e.addEventListener("change", () => { if (e.checked) mem.p[e.dataset.f] = 1; else delete mem.p[e.dataset.f]; salvar(); refaz(e); }));
+}
+function quadroHoje() {
+  const h = hoje(), x = PLANO.find(x => diaNum(x.d) >= h); if (!x) return "";
+  const n = diaNum(x.d), agora = n === h;
+  return `<section class="hoje" aria-label="Plano de estudo">
+  <h2>${agora ? `Hoje, ${semana(n)}, ${curta(n)}` : "Hoje é livre no plano"}</h2>
+  ${agora ? detalheDia(x) : `<p class="dica">Próximo dia: ${semana(n)}, ${curta(n)}. ${esc(x.f[0])}.</p>`}
+  ${agora && x.h ? `<label class="feito"><input type="checkbox" data-f="${x.d}" ${mem.p[x.d] ? "checked" : ""}> Dia concluído</label>` : ""}
+  <button class="volta" id="pl">Ver o plano completo</button></section>`;
+}
+const resumoPlano = () => { const t = PLANO.filter(x => x.h), f = t.filter(x => mem.p[x.d]), s = v => v.reduce((a, x) => a + x.h, 0); return `${f.length} de ${t.length} dias concluídos, ${s(f)} de ${s(t)} horas`; };
+function telaPlano() {
+  document.title = "Plano de estudo";
+  const h = hoje(), sem = {}; PLANO.forEach(x => { const n = diaNum(x.d), s = n - (n + 3) % 7; (sem[s] = sem[s] || []).push(x); });
+  const alvo = PLANO.find(x => diaNum(x.d) >= h);
+  app.innerHTML = `<button class="volta" id="v">Voltar ao início</button><h1>Plano de estudo</h1><p class="dica" id="rs" role="status">${resumoPlano()}</p>
+  ${Object.keys(sem).sort((a, b) => a - b).map(s => `<h2>Semana de ${curta(+s)}</h2><ul class="lista">${sem[s].map(x => { const n = diaNum(x.d);
+    return `<li class="dia${n === h ? " agora" : ""}${mem.p[x.d] ? " ok" : ""}" ${x === alvo ? 'id="alvo"' : ""}>${x.h ? `<label class="caixa"><input type="checkbox" data-f="${x.d}" ${mem.p[x.d] ? "checked" : ""} aria-label="Concluir ${semana(n)}, ${curta(n)}"></label>` : `<span class="caixa"></span>`}
+    <details ${n === h ? "open" : ""}><summary><b>${semana(n)}, ${curta(n)}${n === h ? ", hoje" : ""}</b><span>${esc(x.f[0])}</span></summary>${detalheDia(x)}</details></li>`; }).join("")}</ul>`).join("")}
+  <p class="rodape">Perdeu um dia? Siga do próximo, sem acumular. As aulas só abrem com você logado no Tribo.</p>`;
+  liga("#v", () => ir("#/"));
+  ligaDia(e => { e.closest("li").classList.toggle("ok", e.checked); app.querySelector("#rs").textContent = resumoPlano(); });
+  const al = app.querySelector("#alvo"); if (al && al.closest("ul") !== app.querySelector("ul")) al.closest("ul").previousElementSibling.scrollIntoView();
+}
+// o app aberto de um dia para o outro atualiza o "Hoje"
+let diaTela = hoje();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && hoje() !== diaTela) { diaTela = hoje(); if (!fila) desenha(); } });
 
 /* ---------- início ---------- */
 function telaInicio() {
@@ -70,6 +122,7 @@ function telaInicio() {
   const grupos = [...new Set(AREAS.map(x => x.grupo))];
   app.innerHTML = `
   <header class="topo"><h1>Flashcards AMT</h1><p>${faltam > 1 ? `Faltam ${faltam} dias<br>para a prova` : faltam === 1 ? "A prova é amanhã" : faltam === 0 ? "A prova é hoje" : ""}</p></header>
+  ${quadroHoje()}
   <section class="placa" aria-label="Revisão do dia"><div class="filete">
     <div class="destino"><span>Para rever hoje</span><b>${rever.length}</b></div>
     <div class="destino"><span>Ainda não vistos</span><b>${novos.length}</b></div>
@@ -88,6 +141,8 @@ function telaInicio() {
   aviso = "";
   liga("#dia", () => { const r = embaralha(rever).slice(0, LOTE); comecar(embaralha([...r, ...sorteiaNovos(novos, LOTE - r.length)]), "Revisão do dia", "#/"); });
   liga("[data-a]", e => ir("#/area/" + e.dataset.a));
+  liga("#pl", () => ir("#/plano"));
+  ligaDia(() => {});
   liga("#busca", () => ir("#/busca"));
   liga("#exp", () => {
     const u = URL.createObjectURL(new Blob([JSON.stringify(mem)], { type: "application/json" })), l = document.createElement("a");
@@ -96,13 +151,13 @@ function telaInicio() {
   const arq = app.querySelector("#arq");
   liga("#imp", () => arq.click());
   arq.addEventListener("change", async () => {
-    try { const x = JSON.parse(await arq.files[0].text()); if (!x || typeof x.s !== "object" || !x.s) throw 0; mem = { v: 1, s: x.s }; salvar(); aviso = "Progresso restaurado."; }
+    try { const x = JSON.parse(await arq.files[0].text()); if (!x || typeof x.s !== "object" || !x.s) throw 0; mem = { v: 1, s: x.s, p: x.p || mem.p }; salvar(); aviso = "Progresso restaurado."; }
     catch (e) { aviso = "Esse arquivo não é uma cópia do progresso. Escolha o arquivo progresso-flashcards-amt.json."; }
     telaInicio();
   });
   liga("#zera", e => {
-    if (!e.dataset.ok) { e.dataset.ok = 1; e.textContent = "Tocar de novo para zerar tudo"; return; }
-    mem = { v: 1, s: {} }; salvar(); aviso = "Progresso zerado."; telaInicio();
+    if (!e.dataset.ok) { e.dataset.ok = 1; e.textContent = "Tocar de novo para zerar cartões e plano"; return; }
+    mem = { v: 1, s: {}, p: {} }; salvar(); aviso = "Progresso zerado."; telaInicio();
   });
 }
 
@@ -216,7 +271,7 @@ function telaFim() {
   const f = fila, n = x => f.notas.filter(y => y === x).length;
   app.innerHTML = `<h1>Rodada concluída</h1><p class="dica">${esc(f.nome)}, ${plural(f.notas.length, "cartão", "cartões")}</p>
   <div class="placar"><div class="s0"><b>${n(0)}</b>errei</div><div class="s1"><b>${n(1)}</b>quase</div><div class="s2"><b>${n(2)}</b>acertei</div></div>
-  <button class="mostrar" id="o">${f.volta === "#/" ? "Ir para o início" : "Voltar para a área"}</button>
+  <button class="mostrar" id="o">${f.volta === "#/" ? "Ir para o início" : f.volta === "#/plano" ? "Voltar para o plano" : "Voltar para a área"}</button>
   ${f.erros.length ? `<h2>Para olhar de novo</h2><dl class="ler">${f.erros.map(i => itemLista(i.q ? { ...i, r: `${"ABCDE"[i.q.c]}) ${i.q.o[i.q.c]}\n${i.r}` } : i, true)).join("")}</dl>` : ""}`;
   liga("#o", () => { fila = null; ir(f.volta); });
 }
