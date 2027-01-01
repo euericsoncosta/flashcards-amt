@@ -1,7 +1,7 @@
 {
-  "name": "Flashcards AMT",
-  "short_name": "Flash AMT",
-  "description": "Revisão por área para o concurso de Agente Municipal de Trânsito.",
+  "name": "Flashcards Itaitinga",
+  "short_name": "Flashcards",
+  "description": "Revisão por área para o concurso da Prefeitura de Itaitinga: AMT e Professor de Matemática.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

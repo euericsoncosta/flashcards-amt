@@ -1,6 +1,6 @@
 // Cartões por área e tema. Para acrescentar um cartão, inclua uma linha ["pergunta", "resposta"], no tema certo.
 const AREAS = [
- { id: "snt", nome: "CTB: sistema e conceitos", grupo: "Trânsito", temas: [
+ { id: "snt", nome: "CTB: sistema e conceitos", grupo: "Trânsito", cargos: ["amt"], temas: [
   { nome: "Disposições preliminares", cards: [
    ["Qual lei instituiu o Código de Trânsito Brasileiro?", "Lei nº 9.503, de 23 de setembro de 1997."],
    ["O que o Código considera trânsito?", "O uso das vias por pessoas, veículos e animais, isolados ou em grupos, conduzidos ou não, para circulação, parada, estacionamento e carga ou descarga."],
@@ -66,7 +66,7 @@ const AREAS = [
    ["Um prédio que atrai muito trânsito precisa de quê para ser aprovado?", "Anuência prévia do órgão da via e área de estacionamento (art. 93)."],
   ]},
  ]},
- { id: "circ", nome: "CTB: circulação e pedestres", grupo: "Trânsito", temas: [
+ { id: "circ", nome: "CTB: circulação e pedestres", grupo: "Trânsito", cargos: ["amt"], temas: [
   { nome: "Regras gerais", cards: [
    ["Qual a ordem de preferência em cruzamento sem sinalização?", "Quem vem pela rodovia; quem já está na rotatória; nos demais casos, quem vem pela direita."],
    ["Para que servem as faixas da direita e da esquerda?", "Direita: veículos mais lentos e de maior porte. Esquerda: ultrapassagem e veículos mais rápidos."],
@@ -132,7 +132,7 @@ const AREAS = [
    ["Qual a distância lateral ao ultrapassar bicicleta?", "1,5 metro. Desrespeitar é infração média (art. 201)."],
   ]},
  ]},
- { id: "sinal", nome: "CTB: sinalização", grupo: "Trânsito", temas: [
+ { id: "sinal", nome: "CTB: sinalização", grupo: "Trânsito", cargos: ["amt"], temas: [
   { nome: "Regras", cards: [
    ["Qual a ordem de prevalência da sinalização?", "Agente de trânsito, semáforo, demais sinais e, por último, as normas de circulação (art. 89)."],
    ["O semáforo está vermelho e o agente manda seguir. O que fazer?", "Seguir. A ordem do agente prevalece."],
@@ -233,7 +233,7 @@ const AREAS = [
    ["Sinal amarelo fixo: o que fazer?", "Parar, salvo se a parada criar perigo."],
   ]},
  ]},
- { id: "veic", nome: "CTB: veículos e habilitação", grupo: "Trânsito", temas: [
+ { id: "veic", nome: "CTB: veículos e habilitação", grupo: "Trânsito", cargos: ["amt"], temas: [
   { nome: "Classificação e segurança", cards: [
    ["Como os veículos se classificam quanto à tração?", "Automotor, de propulsão humana, de tração animal, reboque ou semirreboque (art. 96, I)."],
    ["Como os veículos se classificam quanto à espécie?", "Passageiros, carga, misto, competição, tração, especial e coleção."],
@@ -288,7 +288,7 @@ const AREAS = [
    ["O que tira o condutor do Registro Positivo?", "Pedido próprio, pontos, suspensão, cassação, habilitação vencida há mais de 30 dias ou cumprimento de pena de prisão."],
   ]},
  ]},
- { id: "infr", nome: "CTB: infrações", grupo: "Trânsito", temas: [
+ { id: "infr", nome: "CTB: infrações", grupo: "Trânsito", cargos: ["amt"], temas: [
   { nome: "Pontos e valores", cards: [
    ["Quantos pontos vale cada natureza de infração?", "Leve 3, média 4, grave 5 e gravíssima 7."],
    ["Qual o valor da multa leve?", "R$ 88,38."],
@@ -391,7 +391,7 @@ const AREAS = [
    ["Placa ilegível, sem placa ou com chassi violado?", "Gravíssima, com remoção."],
   ]},
  ]},
- { id: "pena", nome: "CTB: penalidades e recursos", grupo: "Trânsito", temas: [
+ { id: "pena", nome: "CTB: penalidades e recursos", grupo: "Trânsito", cargos: ["amt"], temas: [
   { nome: "Penalidades", cards: [
    ["Quais são as penalidades do art. 256?", "Advertência por escrito, multa, suspensão, cassação da CNH, cassação da Permissão e curso de reciclagem."],
    ["Apreensão do veículo ainda é penalidade?", "Não. Deixou de ser com a Lei nº 13.281/2016."],
@@ -442,7 +442,7 @@ const AREAS = [
    ["Quanto das multas vai para o fundo nacional de segurança e educação de trânsito?", "5%."],
   ]},
  ]},
- { id: "crime", nome: "CTB: crimes de trânsito", grupo: "Trânsito", temas: [
+ { id: "crime", nome: "CTB: crimes de trânsito", grupo: "Trânsito", cargos: ["amt"], temas: [
   { nome: "Regras gerais", cards: [
    ["Por quanto tempo o juiz pode suspender ou proibir a habilitação?", "De 2 meses a 5 anos (art. 293)."],
    ["Depois do trânsito em julgado, em quanto tempo o condenado entrega a habilitação?", "48 horas."],
@@ -470,7 +470,7 @@ const AREAS = [
    ["A mesma conduta pode ser infração e crime?", "Sim. As esferas são independentes, como no álcool: arts. 165 e 306."],
   ]},
  ]},
- { id: "reso", nome: "Resoluções do Contran", grupo: "Trânsito", temas: [
+ { id: "reso", nome: "Resoluções do Contran", grupo: "Trânsito", cargos: ["amt"], temas: [
   { nome: "Qual resolução trata do quê", cards: [
    ["Resolução nº 985/2022", "Manual Brasileiro de Fiscalização de Trânsito (MBFT)."],
    ["Resolução nº 798/2020", "Fiscalização de velocidade."],
@@ -581,7 +581,7 @@ const AREAS = [
    ["O processo de habilitação ainda expira em 12 meses?", "Não. O prazo foi eliminado."],
   ]},
  ]},
- { id: "adm", nome: "Direito Administrativo", grupo: "Direito e ética", temas: [
+ { id: "adm", nome: "Direito Administrativo", grupo: "Direito e ética", cargos: ["amt"], temas: [
   { nome: "Estado e administração", cards: [
    ["Quais são os elementos do Estado?", "Povo, território e governo soberano."],
    ["Governo e administração: quem decide e quem executa?", "Governo fixa diretrizes; administração executa, subordinada à lei."],
@@ -641,7 +641,7 @@ const AREAS = [
    ["Restaurante pede para fechar a rua aos sábados. O órgão é obrigado a deferir?", "Não. É decisão discricionária, conforme o interesse público."],
   ]},
  ]},
- { id: "const", nome: "Direito Constitucional", grupo: "Direito e ética", temas: [
+ { id: "const", nome: "Direito Constitucional", grupo: "Direito e ética", cargos: ["amt"], temas: [
   { nome: "Fundamentos e direitos", cards: [
    ["Quais os fundamentos da República (art. 1º)?", "Soberania, cidadania, dignidade da pessoa humana, valores do trabalho e da livre iniciativa, e pluralismo político."],
    ["Quais os objetivos fundamentais (art. 3º)?", "Construir sociedade livre, justa e solidária; garantir o desenvolvimento; erradicar a pobreza e reduzir desigualdades; promover o bem de todos."],
@@ -700,7 +700,7 @@ const AREAS = [
    ["O que é norma de eficácia limitada?", "Depende de lei para produzir todos os efeitos. Exemplo: greve do servidor."],
   ]},
  ]},
- { id: "penal", nome: "Penal e Processo Penal", grupo: "Direito e ética", temas: [
+ { id: "penal", nome: "Penal e Processo Penal", grupo: "Direito e ética", cargos: ["amt"], temas: [
   { nome: "Teoria do crime", cards: [
    ["Quais são os três elementos do crime?", "Fato típico, ilícito e culpável."],
    ["O que compõe o fato típico?", "Conduta, resultado, nexo causal e tipicidade."],
@@ -766,7 +766,7 @@ const AREAS = [
    ["O que é cadeia de custódia?", "Procedimentos que documentam a história do vestígio, do reconhecimento ao descarte."],
   ]},
  ]},
- { id: "etica", nome: "Ética profissional", grupo: "Direito e ética", temas: [
+ { id: "etica", nome: "Ética profissional", grupo: "Direito e ética", cargos: ["amt"], temas: [
   { nome: "Conduta", cards: [
    ["Qual a diferença entre moral e ética?", "Moral é o conjunto de costumes de um grupo. Ética é a reflexão sobre a conduta correta."],
    ["O condutor ofende o agente. Qual a postura correta?", "Manter o autocontrole, concluir o procedimento e adotar as medidas legais."],
@@ -790,7 +790,7 @@ const AREAS = [
    ["Como o agente deve tratar pessoa trans na abordagem?", "Com respeito ao nome social e o mesmo rigor aplicado a todos."],
   ]},
  ]},
- { id: "info", nome: "Informática", grupo: "Conhecimentos comuns", temas: [
+ { id: "info", nome: "Informática", grupo: "Conhecimentos comuns", cargos: ["amt"], temas: [
   { nome: "Hardware", cards: [
    ["O que é hardware?", "A parte física do computador: tudo o que se pode tocar."],
    ["O que são dispositivos de entrada? Dê exemplos.", "Enviam dados ao computador: teclado, mouse, scanner, microfone, webcam."],
@@ -1075,7 +1075,7 @@ const AREAS = [
    ["Servidor pode consultar dados de condutor por curiosidade?", "Não. É uso indevido e gera responsabilidade."],
   ]},
  ]},
- { id: "extra", nome: "Extras do seu PDF", grupo: "Fora do edital de Itaitinga", temas: [
+ { id: "extra", nome: "Extras do seu PDF", grupo: "Fora do edital de Itaitinga", cargos: ["amt"], temas: [
   { nome: "Banco de dados", cards: [
    ["O que é o esquema de um banco de dados?", "A estrutura do banco: tabelas, campos, tipos e relacionamentos."],
    ["O que é entidade?", "Objeto do mundo real sobre o qual se guardam dados, como Pessoa. Vira tabela no modelo relacional."],
@@ -1098,7 +1098,7 @@ const AREAS = [
    ["Acessar a dark web é crime?", "O acesso em si, não. Crime é praticar atos ilícitos ali."],
   ]},
  ]},
- { id: "port", nome: "Língua Portuguesa", grupo: "Conhecimentos comuns", temas: [
+ { id: "port", nome: "Língua Portuguesa", grupo: "Conhecimentos comuns", cargos: ["amt", "mat"], temas: [
   { nome: "Texto e significado", cards: [
    ["\"De acordo com o texto\" e \"infere-se\": qual a diferença?", "No primeiro, a resposta está escrita. No segundo, é conclusão autorizada pelo texto."],
    ["Quais os três erros típicos em interpretação?", "Extrapolar, reduzir e contradizer o texto."],
@@ -1219,7 +1219,7 @@ const AREAS = [
    ["Há e a, com tempo?", "Há: passado. A: futuro ou distância."],
   ]},
  ]},
- { id: "rlm", nome: "Raciocínio Lógico", grupo: "Conhecimentos comuns", temas: [
+ { id: "rlm", nome: "Raciocínio Lógico", grupo: "Conhecimentos comuns", cargos: ["amt", "mat"], temas: [
   { nome: "Proposições", cards: [
    ["O que é uma proposição?", "Frase declarativa que pode ser verdadeira ou falsa."],
    ["Pergunta, ordem e exclamação são proposições?", "Não."],
@@ -1321,7 +1321,7 @@ const AREAS = [
    ["Veículo a 54 km/h percorre quantos metros em 4 s?", "60 metros: 15 m/s vezes 4."],
   ]},
  ]},
- { id: "ita", nome: "Itaitinga", grupo: "Conhecimentos comuns", temas: [
+ { id: "ita", nome: "Itaitinga", grupo: "Conhecimentos comuns", cargos: ["amt", "mat"], temas: [
   { nome: "História", cards: [
    ["Qual lei criou o Município de Itaitinga?", "Lei Estadual nº 11.927, de 27 de março de 1992."],
    ["De qual município Itaitinga foi desmembrado?", "Pacatuba."],

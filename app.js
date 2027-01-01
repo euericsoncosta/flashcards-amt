@@ -1,13 +1,21 @@
 "use strict";
-/* Flashcards AMT: revisão espaçada simples, guardada no próprio aparelho. */
-const PROVA = "2027-03-20";            // data da prova (ano-mês-dia)
+/* Flashcards Itaitinga: revisão espaçada simples, guardada no próprio aparelho. */
 const LOTE = 20;                       // cartões por rodada
 const ESPERA = [2, 5, 10, 20, 30];      // dias até o cartão voltar, a cada acerto seguido
-const PESO = { "Trânsito": 4, "Direito e ética": 2, "Conhecimentos comuns": 2 }; // sorteio de novos; o que não está aqui fica fora da revisão do dia
+// prova: ano-mês-dia. peso: sorteio de novos; o grupo que não está ali fica fora da revisão do dia
+const CARGOS = {
+  amt: { nome: "AMT", prova: "2027-03-20", peso: { "Trânsito": 4, "Direito e ética": 2, "Conhecimentos comuns": 2 }, busca: "remoção, CONT.SES, crase" },
+  mat: { nome: "Professor de Matemática", prova: "2027-03-21", peso: { "Matemática": 4, "Pedagógico": 2, "Conhecimentos comuns": 2 }, busca: "porcentagem, Bhaskara, crase" },
+};
 const CHAVE = "flashcards-amt-v1";
+const CHAVE_CARGO = "flashcards-amt-cargo";
 
 const app = document.getElementById("app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// fmt: escapa tudo e depois libera só <sup> e <sub>. semMarca e falado servem onde não há HTML
+const fmt = s => esc(s).replace(/&lt;(\/?su[pb])&gt;/g, "<$1>");
+const semMarca = s => s.replace(/<\/?su[pb]>/g, "");
+const falado = s => semMarca(s.replace(/<sup>/g, "^").replace(/<sub>/g, "_"));
 const semAcento = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const hoje = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const plural = (n, um, varios) => n + " " + (n === 1 ? um : varios);
@@ -20,6 +28,12 @@ const ITENS = [], PORID = {};
 AREAS.forEach(a => a.temas.forEach(t => t.cards.forEach(c => ITENS.push({ id: a.id + hash(c[0]), area: a, tema: t.nome, p: c[0], r: c[1], g: c[2] }))));
 QUESTOES.forEach(q => ITENS.push({ id: "q" + hash(q.p + q.o.join()), area: AREAS.find(a => a.id === q.a), tema: "Questão", q, p: q.p, r: q.r, g: q.g }));
 ITENS.forEach(i => PORID[i.id] = i);
+
+let cargo = "amt";
+try { const c = localStorage.getItem(CHAVE_CARGO); if (Object.hasOwn(CARGOS, c)) cargo = c; } catch (e) {}
+function escolheCargo(c) { cargo = c; aviso = ""; try { localStorage.setItem(CHAVE_CARGO, c); } catch (e) {} }
+const doCargo = (a, c = cargo) => a.cargos.includes(c);
+const matriz = i => i.q && i.area.grupo === "Matemática" && i.p.includes("\n") ? " mono" : "";  // matriz escrita em linhas
 
 let mem = { v: 1, s: {}, p: {} };             // s[id] = { b: acertos seguidos, d: dia em que volta, e: errou na última vez }
                                        // p[dia] = 1: dia do plano marcado como feito
@@ -37,12 +51,13 @@ function anotar(i, nota) {
   salvar();
 }
 function sorteiaNovos(lista, n) {      // mistura áreas conforme o peso
+  const peso = CARGOS[cargo].peso;
   const g = {}; embaralha(lista).forEach(i => (g[i.area.grupo] = g[i.area.grupo] || []).push(i));
   const out = [];
   while (out.length < n) {
-    const vivos = Object.keys(g).filter(k => g[k].length && PESO[k]); if (!vivos.length) break;
-    let r = Math.random() * vivos.reduce((s, k) => s + PESO[k], 0), k = vivos[0];
-    for (const x of vivos) { r -= PESO[x]; if (r <= 0) { k = x; break; } }
+    const vivos = Object.keys(g).filter(k => g[k].length && peso[k]); if (!vivos.length) break;
+    let r = Math.random() * vivos.reduce((s, k) => s + peso[k], 0), k = vivos[0];
+    for (const x of vivos) { r -= peso[x]; if (r <= 0) { k = x; break; } }
     out.push(g[k].pop());
   }
   return out;
@@ -73,7 +88,7 @@ const semana = n => SEMANA[(n + 4) % 7];
 const curta = n => new Date(n * 864e5).toISOString().slice(5, 10).split("-").reverse().join("/");
 PLANOS.forEach(p => p.dias.forEach(x => { x.p = p; x.k = p.id === "amt" ? x.d : p.id + ":" + x.d; }));  // k: chave do dia concluído
 const DIAS = PLANOS.flatMap(p => p.dias);
-const cartasDoDia = x => ITENS.filter(i => !i.q && (x.a[0] === "erros" ? est(i) && est(i).e : x.a.includes(i.area.id)));
+const cartasDoDia = x => ITENS.filter(i => !i.q && (x.a[0] === "erros" ? est(i) && est(i).e && doCargo(i.area, x.p.id) : x.a.includes(i.area.id)));
 function detalheDia(x) {
   const rot = x.h === 2 ? ["1ª hora", "2ª hora"] : x.h === 3 ? ["Primeiro", "Depois"] : [];
   const nomes = x.a[0] === "erros" ? "os que você errou" : x.a.map(k => AREAS.find(a => a.id === k).nome).join(" e ");
@@ -92,19 +107,19 @@ function ligaDia(refaz) {
   app.querySelectorAll("[data-f]").forEach(e => e.addEventListener("change", () => { if (e.checked) mem.p[e.dataset.f] = 1; else delete mem.p[e.dataset.f]; salvar(); refaz(e); }));
 }
 function quadroHoje() {
-  const h = hoje(), prox = DIAS.map(x => diaNum(x.d)).filter(n => n >= h).sort((a, b) => a - b)[0]; if (prox === undefined) return "";
-  const doDia = DIAS.filter(x => diaNum(x.d) === prox), agora = prox === h, comecou = DIAS.some(x => diaNum(x.d) < h), quando = `${semana(prox)}, ${curta(prox)}`;
+  const dias = PLANOS.find(p => p.id === cargo).dias, h = hoje(), prox = dias.map(x => diaNum(x.d)).filter(n => n >= h).sort((a, b) => a - b)[0]; if (prox === undefined) return "";
+  const doDia = dias.filter(x => diaNum(x.d) === prox), agora = prox === h, comecou = dias.some(x => diaNum(x.d) < h), quando = `${semana(prox)}, ${curta(prox)}`;
   return `<section class="hoje" aria-label="Plano de estudo">
   <h2>${agora ? `Hoje, ${quando}` : comecou ? "Hoje é livre no plano" : `O plano começa em ${curta(prox)}, ${semana(prox)}`}</h2>
   ${agora ? doDia.map(x => `<details class="cargo" ${mem.p[x.k] ? "" : "open"}><summary>${esc(x.p.nome)}</summary>${detalheDia(x)}
     ${x.h ? `<label class="feito"><input type="checkbox" data-f="${x.k}" ${mem.p[x.k] ? "checked" : ""}> ${esc(x.p.nome)}: concluído</label>` : ""}</details>`).join("")
     : `${comecou ? `<p class="dica">Próximo dia: ${quando}.</p>` : ""}${doDia.map(x => `<p class="dica"><b>${esc(x.p.nome)}:</b> ${esc(x.f[0])}</p>`).join("")}`}
-  <button class="volta" id="pl">Ver os planos completos</button></section>`;
+  <button class="volta" id="pl">Ver o plano completo</button></section>`;
 }
 const resumoPlano = p => { const t = p.dias.filter(x => x.h), f = t.filter(x => mem.p[x.k]), s = v => v.reduce((a, x) => a + x.h, 0); return `${f.length} de ${t.length} dias concluídos, ${s(f)} de ${s(t)} horas`; };
 function telaPlano(id) {
   document.title = "Plano de estudo";
-  const p = PLANOS.find(x => x.id === id) || PLANOS[0], h = hoje(), sem = {};
+  const p = PLANOS.find(x => x.id === id) || PLANOS.find(x => x.id === cargo), h = hoje(), sem = {};
   p.dias.forEach(x => { const n = diaNum(x.d), s = n - (n + 3) % 7; (sem[s] = sem[s] || []).push(x); });
   const alvo = p.dias.find(x => diaNum(x.d) >= h);
   app.innerHTML = `<button class="volta" id="v">Voltar ao início</button><h1>Plano de estudo</h1>
@@ -125,12 +140,14 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && ho
 
 /* ---------- início ---------- */
 function telaInicio() {
-  document.title = "Flashcards AMT";
-  const vistos = ITENS.filter(est), rever = ITENS.filter(vencido), novos = ITENS.filter(i => !est(i) && !i.q && PESO[i.area.grupo]);
-  const [a, m, d] = PROVA.split("-").map(Number), faltam = Math.floor(Date.UTC(a, m - 1, d) / 864e5) - hoje();
-  const grupos = [...new Set(AREAS.map(x => x.grupo))];
+  document.title = "Flashcards Itaitinga";
+  const { peso, prova } = CARGOS[cargo], areas = AREAS.filter(x => doCargo(x)), itens = ITENS.filter(i => doCargo(i.area));
+  const vistos = itens.filter(est), rever = itens.filter(vencido), novos = itens.filter(i => !est(i) && !i.q && peso[i.area.grupo]);
+  const faltam = diaNum(prova) - hoje();
+  const grupos = [...new Set([...Object.keys(peso), ...areas.map(x => x.grupo)])].filter(g => areas.some(x => x.grupo === g));
   app.innerHTML = `
-  <header class="topo"><h1>Flashcards AMT</h1><p>${faltam > 1 ? `Faltam ${faltam} dias<br>para a prova` : faltam === 1 ? "A prova é amanhã" : faltam === 0 ? "A prova é hoje" : ""}</p></header>
+  <header class="topo"><h1>Flashcards Itaitinga</h1><p>${faltam > 1 ? `Faltam ${faltam} dias<br>para a prova` : faltam === 1 ? "A prova é amanhã" : faltam === 0 ? "A prova é hoje" : ""}</p></header>
+  <div class="temas" role="group" aria-label="Cargo" style="margin:0 0 14px">${Object.entries(CARGOS).map(([k, c]) => `<button data-cargo="${k}" aria-pressed="${k === cargo}">${esc(c.nome)}</button>`).join("")}</div>
   ${quadroHoje()}
   <section class="placa" aria-label="Revisão do dia"><div class="filete">
     <div class="destino"><span>Para rever hoje</span><b>${rever.length}</b></div>
@@ -138,7 +155,7 @@ function telaInicio() {
     <button class="seguir" id="dia" ${rever.length + novos.length ? "" : "disabled"}>Revisar agora<small>rodada de ${Math.min(LOTE, rever.length + novos.length)} cartões, com todas as áreas</small></button>
   </div></section>
   ${gravou ? "" : `<p class="aviso">Este navegador não está guardando o progresso. Abra o app fora da janela anônima.</p>`}
-  ${grupos.map(g => `<h2>${esc(g)}</h2><ul class="lista">${AREAS.filter(x => x.grupo === g).map(x => {
+  ${grupos.map(g => `<h2>${esc(g)}</h2><ul class="lista">${areas.filter(x => x.grupo === g).map(x => {
     const c = ITENS.filter(i => i.area === x), s = c.filter(sabido).length, v = c.filter(vencido).length;
     return `<li><button class="linha" data-a="${x.id}"><strong>${esc(x.nome)}</strong><span>${v ? plural(v, "para rever", "para rever") : `${s} de ${c.length}`}</span><div class="faixa" role="img" aria-label="${s} de ${c.length} aprendidos"><i style="width:${100 * s / c.length}%"></i></div></button></li>`;
   }).join("")}</ul>`).join("")}
@@ -146,11 +163,12 @@ function telaInicio() {
   <div class="acoes"><button id="busca">Buscar cartão</button><button id="exp">Salvar cópia do progresso</button><button id="imp">Restaurar cópia</button><button id="zera">Zerar progresso</button></div>
   <input type="file" id="arq" accept="application/json,.json" hidden aria-label="Arquivo da cópia">
   <p class="aviso" role="status">${esc(aviso)}</p>
-  <p class="rodape">Um cartão conta como aprendido depois de dois acertos seguidos em dias diferentes. Você já viu ${vistos.length} de ${ITENS.length}. O progresso fica só neste aparelho.</p>`;
+  <p class="rodape">Um cartão conta como aprendido depois de dois acertos seguidos em dias diferentes. Você já viu ${vistos.length} de ${itens.length}. O progresso fica só neste aparelho.</p>`;
   aviso = "";
   liga("#dia", () => { const r = embaralha(rever).slice(0, LOTE); comecar(embaralha([...r, ...sorteiaNovos(novos, LOTE - r.length)]), "Revisão do dia", "#/"); });
   liga("[data-a]", e => ir("#/area/" + e.dataset.a));
-  liga("#pl", () => ir("#/plano"));
+  liga("#pl", () => ir("#/plano/" + cargo));
+  liga("[data-cargo]", e => { escolheCargo(e.dataset.cargo); telaInicio(); app.querySelector(`[data-cargo="${cargo}"]`).focus({ preventScroll: true }); });
   ligaDia(() => {});
   liga("#busca", () => ir("#/busca"));
   liga("#exp", () => {
@@ -165,7 +183,7 @@ function telaInicio() {
     telaInicio();
   });
   liga("#zera", e => {
-    if (!e.dataset.ok) { e.dataset.ok = 1; e.textContent = "Tocar de novo para zerar cartões e plano"; return; }
+    if (!e.dataset.ok) { e.dataset.ok = 1; e.textContent = "Tocar de novo para zerar tudo, dos dois cargos"; return; }
     mem = { v: 1, s: {}, p: {} }; salvar(); aviso = "Progresso zerado."; telaInicio();
   });
 }
@@ -204,7 +222,7 @@ function telaArea(a) {
   liga("#qu", () => comecar(embaralha(qf.length ? qf : q).slice(0, LOTE), a.nome, volta));
   liga("#le", () => ir("#/ler/" + a.id));
 }
-const itemLista = (i, onde) => `<dt>${onde ? `<small>${esc(i.area.nome)}, ${esc(i.tema)}</small>` : ""}${placa(i)}${esc(i.p)}</dt><dd>${esc(i.r)}</dd>`;
+const itemLista = (i, onde) => `<dt>${onde ? `<small>${esc(i.area.nome)}, ${esc(i.tema)}</small>` : ""}${placa(i)}<span class="trecho${matriz(i)}">${fmt(i.p)}</span></dt><dd>${fmt(i.r)}</dd>`;
 function telaLer(a) {
   const ts = a.temas.filter(t => areaSel !== a || !temasSel.size || temasSel.has(t.nome));
   app.innerHTML = `<button class="volta" id="v">Voltar para ${esc(a.nome)}</button><h1>${esc(a.nome)}</h1>
@@ -213,13 +231,13 @@ function telaLer(a) {
 }
 function telaBusca() {
   app.innerHTML = `<button class="volta" id="v">Voltar ao início</button><h1 style="margin-bottom:12px">Buscar cartão</h1>
-  <input type="search" id="b" placeholder="Exemplo: remoção, CONT.SES, crase" aria-label="Palavra para buscar"><div id="res" aria-live="polite"></div>`;
+  <input type="search" id="b" placeholder="Exemplo: ${esc(CARGOS[cargo].busca)}" aria-label="Palavra para buscar"><div id="res" aria-live="polite"></div>`;
   liga("#v", () => ir("#/"));
   const b = app.querySelector("#b"), res = app.querySelector("#res"); b.focus();
   b.addEventListener("input", () => {
     const w = semAcento(b.value).split(/\s+/).filter(Boolean);
     if (!w.length || w.join("").length < 2) { res.innerHTML = ""; return; }
-    const r = ITENS.filter(i => !i.q && (t => w.every(x => t.includes(x)))(semAcento(i.p + " " + i.r)));
+    const r = ITENS.filter(i => !i.q && doCargo(i.area) && (t => w.every(x => t.includes(x)))(semAcento(semMarca(i.p + " " + i.r))));
     res.innerHTML = r.length ? `<p class="dica" style="margin-top:12px">${plural(r.length, "cartão", "cartões")}${r.length > 60 ? ", mostrando 60" : ""}</p><dl class="ler">${r.slice(0, 60).map(i => itemLista(i, true)).join("")}</dl>` : `<p class="dica" style="margin-top:12px">Nenhum cartão com essas palavras. Tente uma só.</p>`;
   });
 }
@@ -240,27 +258,27 @@ function telaRodada() {
   const onde = f.nome === i.area.nome ? i.tema : `${i.area.nome}, ${i.tema.toLowerCase() === "questão" ? "questão" : i.tema}`;
   if (i.q) {
     app.innerHTML = `<div class="sessao">${cab}<div class="questao"><p class="dica">${esc(i.area.nome)}</p>
-    ${i.q.t ? `<details><summary>Texto da questão</summary><p>${esc(i.q.t)}</p></details>` : ""}
-    <p class="enun">${esc(i.p)}</p>${placa(i)}<div class="alts">${i.q.o.map((o, x) => `<button class="alt" data-o="${x}"><b>${"ABCDE"[x]}</b><span>${esc(o)}</span></button>`).join("")}</div><div id="com" aria-live="polite"></div></div></div>`;
+    ${i.q.t ? `<details><summary>Texto da questão</summary><p>${fmt(i.q.t)}</p></details>` : ""}
+    <p class="enun${matriz(i)}">${fmt(i.p)}</p>${placa(i)}<div class="alts">${i.q.o.map((o, x) => `<button class="alt" data-o="${x}"><b>${"ABCDE"[x]}</b><span>${fmt(o)}</span></button>`).join("")}</div><div id="com" aria-live="polite"></div></div></div>`;
     liga("[data-o]", e => {
       const x = +e.dataset.o, ok = x === i.q.c; registrar(i, ok ? 2 : 0, extra);
       app.querySelectorAll(".alt").forEach((b, y) => { b.disabled = true;
         if (y === i.q.c) { b.classList.add("certa"); b.insertAdjacentHTML("beforeend", "<em>Correta</em>"); }
         else if (y === x) { b.classList.add("errada"); b.insertAdjacentHTML("beforeend", "<em>Sua resposta</em>"); } });
       const com = app.querySelector("#com");
-      com.innerHTML = `<p class="coment"><strong>${ok ? "Certo." : `Errado. É a ${"ABCDE"[i.q.c]}.`}</strong> ${esc(i.r)}</p><button class="mostrar" id="p">Próxima</button>`;
+      com.innerHTML = `<p class="coment"><strong>${ok ? "Certo." : `Errado. É a ${"ABCDE"[i.q.c]}.`}</strong> ${fmt(i.r)}</p><button class="mostrar" id="p">Próxima</button>`;
       liga("#p", proximo); com.scrollIntoView({ block: "nearest" }); app.querySelector("#p").focus({ preventScroll: true });
     });
   } else {
-    app.innerHTML = `<div class="sessao">${cab}<button class="vira" id="c" aria-label="Pergunta: ${esc(i.p)} Tocar para ver a resposta.">
-      <span class="lado frente"><span><span class="onde">${esc(onde)}</span>${placa(i)}<span class="perg">${esc(i.p)}</span><span class="toque">Tente responder antes de virar</span></span></span>
-      <span class="lado verso" aria-hidden="true"><span>${i.g ? placa(i) : `<span class="lembra">${esc(i.p)}</span>`}<span class="resp">${esc(i.r)}</span></span></span></button>
+    app.innerHTML = `<div class="sessao">${cab}<button class="vira" id="c" aria-label="Pergunta: ${esc(falado(i.p))} Tocar para ver a resposta.">
+      <span class="lado frente"><span><span class="onde">${esc(onde)}</span>${placa(i)}<span class="perg">${fmt(i.p)}</span><span class="toque">Tente responder antes de virar</span></span></span>
+      <span class="lado verso" aria-hidden="true"><span>${i.g ? placa(i) : `<span class="lembra">${fmt(i.p)}</span>`}<span class="resp">${fmt(i.r)}</span></span></span></button>
       <p id="fala" role="status" style="position:absolute;left:-9999px"></p>
       <div id="botoes"><button class="mostrar" id="m">Mostrar resposta</button></div></div>`;
     const c = app.querySelector("#c");
     const vira = () => {
       c.classList.toggle("virado"); if (f.virado) return; f.virado = true;
-      app.querySelector("#fala").textContent = "Resposta: " + i.r; c.setAttribute("aria-label", "Virar o cartão");
+      app.querySelector("#fala").textContent = "Resposta: " + falado(i.r); c.setAttribute("aria-label", "Virar o cartão");
       const b = est(i) ? est(i).b : 0, dias = ESPERA[Math.min(b, ESPERA.length - 1)];
       app.querySelector("#botoes").innerHTML = `<div class="semaforo"><button class="s0" data-n="0">Errei<small>volta já</small></button><button class="s1" data-n="1">Quase<small>volta amanhã</small></button><button class="s2" data-n="2">Acertei<small>volta em ${plural(dias, "dia", "dias")}</small></button></div>`;
       liga("[data-n]", e => { registrar(i, +e.dataset.n, extra); proximo(); });
