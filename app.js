@@ -4,11 +4,11 @@ const LOTE = 20;                       // cartões por rodada
 const ESPERA = [2, 5, 10, 20, 30];      // dias até o cartão voltar, a cada acerto seguido
 // prova: ano-mês-dia. peso: sorteio de novos; o grupo que não está ali fica fora da revisão do dia
 const CARGOS = {
-  amt: { nome: "AMT", prova: "2027-03-20", peso: { "Trânsito": 4, "Direito e ética": 2, "Conhecimentos comuns": 2 }, busca: "remoção, CONT.SES, crase" },
   mat: { nome: "Professor de Matemática", prova: "2027-03-21", peso: { "Matemática": 4, "Pedagógico": 2, "Conhecimentos comuns": 2 }, busca: "porcentagem, Bhaskara, crase" },
+  amt: { nome: "AMT", prova: "2027-03-20", peso: { "Trânsito": 4, "Direito e ética": 2, "Conhecimentos comuns": 2 }, busca: "remoção, CONT.SES, crase" },
 };
 const CHAVE = "flashcards-amt-v1";
-const CHAVE_CARGO = "flashcards-amt-cargo";
+const CHAVE_CARGO = "flashcards-amt-cargo-2";  // chave nova: quem tinha "amt" salvo abre uma vez em Professor
 
 const app = document.getElementById("app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -29,7 +29,7 @@ AREAS.forEach(a => a.temas.forEach(t => t.cards.forEach(c => ITENS.push({ id: a.
 QUESTOES.forEach(q => ITENS.push({ id: "q" + hash(q.p + q.o.join()), area: AREAS.find(a => a.id === q.a), tema: "Questão", q, p: q.p, r: q.r, g: q.g }));
 ITENS.forEach(i => PORID[i.id] = i);
 
-let cargo = "amt";
+let cargo = "mat";
 try { const c = localStorage.getItem(CHAVE_CARGO); if (Object.hasOwn(CARGOS, c)) cargo = c; } catch (e) {}
 function escolheCargo(c) { cargo = c; aviso = ""; try { localStorage.setItem(CHAVE_CARGO, c); } catch (e) {} }
 const doCargo = (a, c = cargo) => a.cargos.includes(c);
@@ -91,8 +91,8 @@ PLANOS.forEach(p => p.dias.forEach(x => { x.p = p; x.k = p.id === "amt" ? x.d : 
 const DIAS = PLANOS.flatMap(p => p.dias);
 const cartasDoDia = x => ITENS.filter(i => !i.q && (x.a[0] === "erros" ? est(i) && est(i).e && doCargo(i.area, x.p.id) : x.a.includes(i.area.id)));
 function detalheDia(x) {
-  const rot = x.h === 2 ? ["1ª hora", "2ª hora"] : x.h === 3 ? ["Primeiro", "Depois"] : [];
-  const nomes = x.a[0] === "erros" ? "os que você errou" : x.a.map(k => AREAS.find(a => a.id === k).nome).join(" e ");
+  const rot = x.f.length === 3 ? ["1ª hora", "2ª hora", "3ª hora"] : x.h === 2 ? ["1ª hora", "2ª hora"] : x.h === 3 ? ["Primeiro", "Depois"] : [];
+  const nomes = x.a[0] === "erros" ? "os que você errou" : x.a.map(k => AREAS.find(a => a.id === k).nome).join("; ");
   return `<dl class="horas">${x.f.map((t, k) => `<div>${rot[k] ? `<dt>${rot[k]}</dt>` : ""}<dd>${esc(t)}</dd></div>`).join("")}</dl>
   ${(x.v || []).map(([g, l]) => `<p class="aulas"><span>Aulas, ${esc(g)}:</span> ${l.map(([n, id]) => `<a href="${AULA}${id}" target="_blank" rel="noopener">${esc(/^\d+$/.test(n) ? "aula " + n : n === "única" ? "aula única" : n)}</a>`).join(" ")}</p>`).join("")}
   ${x.pr || x.o ? `<p class="dica">${x.pr ? `Prioridade ${x.pr}. ` : ""}${esc(x.o || "")}</p>` : ""}
@@ -107,14 +107,6 @@ function ligaDia(refaz) {
   });
   app.querySelectorAll("[data-f]").forEach(e => e.addEventListener("change", () => { if (e.checked) mem.p[e.dataset.f] = 1; else delete mem.p[e.dataset.f]; salvar(); refaz(e); }));
 }
-// no cargo Professor, as horas de Português, RLM e Itaitinga do dia de hoje no plano do AMT
-const COMUM = /^(Português|RLM|Itaitinga)\b/;
-function tambemHoje() {
-  if (cargo !== "mat") return "";
-  const h = hoje(), x = PLANOS.find(p => p.id === "amt").dias.find(x => diaNum(x.d) === h);
-  const horas = x ? x.f.flatMap(t => t.split(/;\s*(?=(?:Português|RLM|Itaitinga|Informática)\b)/)).filter(t => COMUM.test(t)) : [];
-  return horas.length ? `<div class="tambem"><p><b>Também hoje, no plano do AMT:</b></p>${horas.map(t => `<p class="dica">${esc(t)}</p>`).join("")}<a href="#/plano/amt">Abrir o plano do AMT</a></div>` : "";
-}
 function quadroHoje() {
   const dias = PLANOS.find(p => p.id === cargo).dias, h = hoje(), prox = dias.map(x => diaNum(x.d)).filter(n => n >= h).sort((a, b) => a - b)[0]; if (prox === undefined) return "";
   const doDia = dias.filter(x => diaNum(x.d) === prox), agora = prox === h, comecou = dias.some(x => diaNum(x.d) < h), quando = `${semana(prox)}, ${curta(prox)}`;
@@ -123,7 +115,6 @@ function quadroHoje() {
   ${agora ? doDia.map(x => `<details class="cargo" ${mem.p[x.k] ? "" : "open"}><summary>${esc(x.p.nome)}</summary>${detalheDia(x)}
     ${x.h ? `<label class="feito"><input type="checkbox" data-f="${x.k}" ${mem.p[x.k] ? "checked" : ""}> ${esc(x.p.nome)}: concluído</label>` : ""}</details>`).join("")
     : `${comecou ? `<p class="dica">Próximo dia: ${quando}.</p>` : ""}${doDia.map(x => `<p class="dica"><b>${esc(x.p.nome)}:</b> ${esc(x.f[0])}</p>`).join("")}`}
-  ${tambemHoje()}
   <button class="volta" id="pl">Ver o plano completo</button></section>`;
 }
 const resumoPlano = p => { const t = p.dias.filter(x => x.h), f = t.filter(x => mem.p[x.k]), s = v => v.reduce((a, x) => a + x.h, 0); return `${f.length} de ${t.length} dias concluídos, ${s(f)} de ${s(t)} horas`; };
@@ -133,12 +124,12 @@ function telaPlano(id) {
   p.dias.forEach(x => { const n = diaNum(x.d), s = n - (n + 3) % 7; (sem[s] = sem[s] || []).push(x); });
   const alvo = p.dias.find(x => diaNum(x.d) >= h);
   app.innerHTML = `<button class="volta" id="v">Voltar ao início</button><h1>Plano de estudo</h1>
-  <div class="temas" style="margin:12px 0">${PLANOS.map(x => `<button data-p="${x.id}" aria-pressed="${x === p}">${esc(x.nome)}</button>`).join("")}</div>
+  <div class="temas" style="margin:12px 0">${Object.keys(CARGOS).map(k => PLANOS.find(x => x.id === k)).map(x => `<button data-p="${x.id}" aria-pressed="${x === p}">${esc(x.nome)}</button>`).join("")}</div>
   <p class="dica" id="rs" role="status">${resumoPlano(p)}</p>
   ${Object.keys(sem).sort((a, b) => a - b).map(s => `<h2>Semana de ${curta(+s)}</h2><ul class="lista">${sem[s].map(x => { const n = diaNum(x.d);
     return `<li class="dia${n === h ? " agora" : ""}${mem.p[x.k] ? " ok" : ""}" ${x === alvo ? 'id="alvo"' : ""}>${x.h ? `<label class="caixa"><input type="checkbox" data-f="${x.k}" ${mem.p[x.k] ? "checked" : ""} aria-label="Concluir ${semana(n)}, ${curta(n)}"></label>` : `<span class="caixa"></span>`}
     <details ${n === h ? "open" : ""}><summary><b>${semana(n)}, ${curta(n)}${n === h ? ", hoje" : ""}</b><span>${esc(x.f[0])}</span></summary>${detalheDia(x)}</details></li>`; }).join("")}</ul>`).join("")}
-  <p class="rodape">Perdeu um dia? Siga do próximo, sem acumular. ${p.id === "amt" ? "As aulas só abrem com você logado no Tribo." : "Português, RLM e Itaitinga estão no plano do AMT e servem para as duas provas."}</p>`;
+  <p class="rodape">Perdeu um dia? Siga do próximo, sem acumular. ${p.id === "amt" ? "As aulas só abrem com você logado no Tribo." : ""}</p>`;
   liga("#v", () => ir("#/"));
   liga("[data-p]", e => ir("#/plano/" + e.dataset.p));
   ligaDia(e => { e.closest("li").classList.toggle("ok", e.checked); app.querySelector("#rs").textContent = resumoPlano(p); });
