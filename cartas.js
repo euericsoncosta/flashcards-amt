@@ -1507,6 +1507,7 @@ const AREAS = [
    ["Na recuperação, o que a LDB atribui à escola (art. 12) e ao docente (art. 13)?", "A escola provê meios para a recuperação; o docente estabelece as estratégias."],
    ["Quando a escola notifica faltas ao Conselho Tutelar (art. 12, VIII, LDB)?", "Quando o aluno passa de 30% do percentual de faltas permitido em lei."],
    ["O que a LDB (art. 24, V, e) determina sobre a recuperação?", "Estudos de recuperação obrigatórios no baixo rendimento, de preferência paralelos ao período letivo."],
+   ["No ensino médio, que cargas horárias fixam os arts. 24 e 35-C da LDB?", "1.000 horas anuais e, no curso, pelo menos 2.400 horas de formação geral básica (Lei nº 14.945/2024)."],
    ["EJA e educação profissional são níveis, etapas ou modalidades na LDB?", "Modalidades: atravessam os níveis e as etapas da Lei nº 9.394/1996."],
    ["Na educação infantil, a avaliação serve para promover o aluno (art. 31, LDB)?", "Não. É acompanhamento e registro do desenvolvimento, sem objetivo de promoção, nem para o ensino fundamental."],
    ["Qual frequência mínima a LDB (art. 31) exige na pré-escola?", "60% do total de horas, com controle feito pela própria pré-escola."],
@@ -1521,6 +1522,7 @@ const AREAS = [
    ["Como o art. 131 do ECA define o Conselho Tutelar?", "Órgão permanente e autônomo, não jurisdicional, que zela pelos direitos da criança e do adolescente."],
    ["Quantos membros tem o Conselho Tutelar e qual o mandato (art. 132, ECA)?", "Cinco, escolhidos pela população local, com mandato de 4 anos e recondução por novos processos de escolha."],
    ["Criança e adolescente autores de ato infracional recebem que medidas, segundo o ECA?", "Criança: medidas de proteção (art. 101). Adolescente: medidas socioeducativas (art. 112), aplicadas pela autoridade judiciária."],
+   ["O Conselho Tutelar pode afastar a criança do convívio familiar (ECA)?", "Não, salvo medida emergencial: cabe ao juiz (art. 101, § 2º). O Conselho aplica o art. 101, I a VII (art. 136, I)."],
   ]},
   { nome: "Planos e Sistema Nacional de Educação", cards: [
    ["Qual foi a crítica mais repetida ao PNE de 2001 (Lei nº 10.172/2001)?", "A falta de metas de financiamento: os dispositivos sobre o tema foram vetados."],
@@ -1545,7 +1547,7 @@ const AREAS = [
   { nome: "Proteção, tempo integral e gestão democrática", cards: [
    ["Que elementos caracterizam o bullying no art. 1º da Lei nº 13.185/2015?", "Violência intencional e repetitiva, sem motivação evidente, em relação de desequilíbrio de poder."],
    ["Como a Lei nº 13.185/2015 (art. 4º) orienta a punição dos agressores?", "Evitá-la tanto quanto possível, privilegiando mecanismos alternativos de responsabilização e mudança de comportamento."],
-   ["Que exigência o art. 59-A do ECA faz sobre antecedentes criminais?", "Instituições com crianças e recursos públicos exigem certidões de todos os colaboradores, atualizadas a cada 6 meses."],
+   ["Que exigência o art. 59-A do ECA faz sobre antecedentes criminais?", "Instituições com crianças e recursos públicos exigem certidões de todos os colaboradores, atualizadas a cada 6 meses. Escolas públicas e privadas também, mesmo sem esses recursos (parágrafo único)."],
    ["O que é matrícula em tempo integral no programa da Lei nº 14.640/2023?", "Permanência de pelo menos 7 horas diárias ou 35 semanais, em dois turnos, durante todo o período letivo."],
    ["Que autonomia o art. 15 da LDB assegura às escolas públicas?", "Progressivos graus de autonomia pedagógica, administrativa e de gestão financeira."],
    ["Na formulação de Veiga, quais são os três atos do PPP?", "Situacional (a realidade), conceitual (o que se quer) e operacional (o que fazer)."],
@@ -1624,7 +1626,7 @@ const AREAS = [
    ["Em problemas de produção, que expressão se mantém constante, no mesmo ritmo?", "(trabalhadores · horas por dia · dias)/produção."],
    ["Uma torneira enche um tanque em 4 h e outra em 12 h. E juntas?", "1/4 + 1/12 = 1/3 do tanque por hora: 3 horas. Menos que o menor tempo, nunca a média."],
    ["Torneira enche em 3 h e ralo esvazia em 6 h. Abertos juntos, quanto demora?", "Tanque vazio: 1/3 − 1/6 = 1/6 por hora, logo 6 horas."],
-   ["Há comida para 30 pessoas por 20 dias. Após 5 dias chegam 15. Quanto dura?", "Restam 30 · 15 = 450 porções diárias. Para 45 pessoas: 10 dias."],
+   ["Há comida para 30 pessoas por 20 dias. Após 5 dias chegam 15. Por quantos dias ainda dura, a partir daí?", "Restam 30 · 15 = 450 porções diárias. Para 45 pessoas: 10 dias."],
   ]},
   { nome: "Porcentagem e lucro", cards: [
    ["Quanto é 35% de 80, de cabeça?", "10% é 8, então 30% é 24. Mais 5%, que é 4: total 28."],
@@ -1664,7 +1666,7 @@ const AREAS = [
    ["Para um ângulo agudo x, o que são sen x, cos x e tg x?", "Seno: oposto/hipotenusa. Cosseno: adjacente/hipotenusa. Tangente: oposto/adjacente."],
    ["Quanto valem sen 30°, sen 45° e sen 60°?", "1/2, √2/2 e √3/2. Os cossenos são os mesmos, na ordem inversa."],
    ["Quais são a diagonal de um quadrado e a altura de um triângulo equilátero, de lado L?", "Diagonal: L√2. Altura do equilátero: L√3/2."],
-   ["A 50 m de uma torre, o topo é visto a 30°, do chão. Qual é a altura?", "h = 50 · tg 30° = 50√3/3 m, cerca de 28,8 m."],
+   ["A 50 m de uma torre, o topo é visto a 30°, do chão. Qual é a altura?", "h = 50 · tg 30° = 50√3/3 m, cerca de 28,9 m."],
   ]},
   { nome: "Triângulos quaisquer", cards: [
    ["Como se relacionam sen e cos de x e de 180° − x?", "sen (180° − x) = sen x. cos (180° − x) = −cos x."],
@@ -1683,7 +1685,7 @@ const AREAS = [
    ["Como calcular sen 1.110°?", "1.110° = 3 · 360° + 30°, então sen 1.110° = sen 30° = 1/2."],
    ["sen x = −5/13, com x no 3º quadrante. Quanto vale cos x?", "cos² x = 144/169. No 3º quadrante o cosseno é negativo: −12/13."],
    ["Qual relação liga tg x e sec x, quando cos x ≠ 0?", "1 + tg² x = sec² x, obtida dividindo sen² x + cos² x = 1 por cos² x."],
-   ["Qual é o menor ângulo entre os ponteiros às 2h20?", "|30h − 5,5m| = |60 − 110| = 50°."],
+   ["Qual é o menor ângulo entre os ponteiros às 2h20?", "|30h − 5,5m| = |60 − 110| = 50°. Se passar de 180°, subtraia de 360°."],
   ]},
   { nome: "Arcos, equações e inequações", cards: [
    ["Qual é a fórmula de sen (a + b)? E de sen (a − b)?", "sen a·cos b + sen b·cos a. Na diferença, troca-se o + por −."],
