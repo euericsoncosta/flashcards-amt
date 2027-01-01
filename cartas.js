@@ -1439,10 +1439,8 @@ const AREAS = [
  { id: "mnum", nome: "Números, equações e inequações", grupo: "Matemática", cargos: ["mat"], temas: [
   { nome: "Conjuntos numéricos", cards: [
    ["Como se encaixam os conjuntos ℕ, ℤ, ℚ e ℝ?", "ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ: naturais dentro dos inteiros, inteiros dentro dos racionais, racionais dentro dos reais."],
-   ["O que faz um número ser racional?", "Poder ser escrito como a/b, com a e b inteiros e b ≠ 0."],
    ["Uma dízima periódica, como 0,333..., é racional ou irracional?", "Racional: toda dízima periódica tem fração geratriz. Aqui, 1/3. Irracional é o decimal infinito e não periódico."],
    ["√16 é irracional por ter raiz no símbolo?", "Não. √16 = 4, que é natural. Entre os naturais, só a raiz de quem não é quadrado perfeito é irracional."],
-   ["Em quais das quatro operações o conjunto ℕ é fechado?", "Na adição e na multiplicação. Subtração e divisão podem dar resultado fora de ℕ."],
    ["O produto de dois irracionais é sempre irracional?", "Não: √2 · √2 = 2, racional. Já a soma de um racional com um irracional é sempre irracional."],
    ["Numa dízima periódica simples, como se monta a fração geratriz?", "Numerador: o período. Denominador: um 9 para cada algarismo do período. Exemplo: 0,363636... = 36/99 = 4/11."],
    ["Qual é a fração geratriz de 0,41666...?", "Composta: (416 − 41)/900 = 375/900 = 5/12. Um 9 do período e dois zeros da parte não periódica."],
@@ -1483,7 +1481,6 @@ const AREAS = [
    ["Num sistema linear 2×2, a resolução chega a 0 = 5. O que significa?", "Sistema impossível: não há solução, e as retas são paralelas distintas."],
   ]},
   { nome: "Inequações do 1º e do 2º grau", cards: [
-   ["Quando se inverte o sinal de uma desigualdade?", "Ao multiplicar ou dividir os dois lados por um número negativo."],
    ["Qual é a solução de −2x > 8?", "Ao dividir por −2, o sinal inverte: x < −4."],
    ["Com Δ > 0, que sinal tem ax² + bx + c fora e entre as raízes?", "Fora das raízes, o sinal de a. Entre elas, o sinal contrário."],
    ["Se Δ < 0, qual é o sinal de ax² + bx + c?", "O sinal de a em todos os reais. Por isso x² + 4 > 0 vale para todo x."],
