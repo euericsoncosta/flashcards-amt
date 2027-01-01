@@ -115,6 +115,8 @@ input[type=checkbox]{width:24px;height:24px;margin:0;flex:none;accent-color:var(
 .cargo summary{padding:12px 0 8px;min-height:44px;font-size:1.06rem;font-weight:800}
 .cargo .feito{margin-top:8px}
 .hoje .volta{margin-top:4px}
+.tambem{border-top:1px solid var(--risca);padding-top:10px;margin-top:4px}
+.tambem a{display:inline-block;padding:10px 0;font-weight:700;color:var(--ink-verde);text-underline-offset:3px}
 .placa-des{display:block;width:132px;height:132px;margin:0 auto 14px;background:#fff;border-radius:12px;padding:8px;box-sizing:border-box}
 .questao .placa-des{margin:4px 0 14px}
 dt .placa-des{width:72px;height:72px;margin:0 0 6px;padding:4px}

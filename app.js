@@ -107,6 +107,14 @@ function ligaDia(refaz) {
   });
   app.querySelectorAll("[data-f]").forEach(e => e.addEventListener("change", () => { if (e.checked) mem.p[e.dataset.f] = 1; else delete mem.p[e.dataset.f]; salvar(); refaz(e); }));
 }
+// no cargo Professor, as horas de Português, RLM e Itaitinga do dia de hoje no plano do AMT
+const COMUM = /^(Português|RLM|Itaitinga)\b/;
+function tambemHoje() {
+  if (cargo !== "mat") return "";
+  const h = hoje(), x = PLANOS.find(p => p.id === "amt").dias.find(x => diaNum(x.d) === h);
+  const horas = x ? x.f.flatMap(t => t.split(/;\s*(?=(?:Português|RLM|Itaitinga|Informática)\b)/)).filter(t => COMUM.test(t)) : [];
+  return horas.length ? `<div class="tambem"><p><b>Também hoje, no plano do AMT:</b></p>${horas.map(t => `<p class="dica">${esc(t)}</p>`).join("")}<a href="#/plano/amt">Abrir o plano do AMT</a></div>` : "";
+}
 function quadroHoje() {
   const dias = PLANOS.find(p => p.id === cargo).dias, h = hoje(), prox = dias.map(x => diaNum(x.d)).filter(n => n >= h).sort((a, b) => a - b)[0]; if (prox === undefined) return "";
   const doDia = dias.filter(x => diaNum(x.d) === prox), agora = prox === h, comecou = dias.some(x => diaNum(x.d) < h), quando = `${semana(prox)}, ${curta(prox)}`;
@@ -115,6 +123,7 @@ function quadroHoje() {
   ${agora ? doDia.map(x => `<details class="cargo" ${mem.p[x.k] ? "" : "open"}><summary>${esc(x.p.nome)}</summary>${detalheDia(x)}
     ${x.h ? `<label class="feito"><input type="checkbox" data-f="${x.k}" ${mem.p[x.k] ? "checked" : ""}> ${esc(x.p.nome)}: concluído</label>` : ""}</details>`).join("")
     : `${comecou ? `<p class="dica">Próximo dia: ${quando}.</p>` : ""}${doDia.map(x => `<p class="dica"><b>${esc(x.p.nome)}:</b> ${esc(x.f[0])}</p>`).join("")}`}
+  ${tambemHoje()}
   <button class="volta" id="pl">Ver o plano completo</button></section>`;
 }
 const resumoPlano = p => { const t = p.dias.filter(x => x.h), f = t.filter(x => mem.p[x.k]), s = v => v.reduce((a, x) => a + x.h, 0); return `${f.length} de ${t.length} dias concluídos, ${s(f)} de ${s(t)} horas`; };
