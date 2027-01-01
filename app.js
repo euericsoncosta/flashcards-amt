@@ -83,6 +83,7 @@ const liga = (sel, f) => app.querySelectorAll(sel).forEach(e => e.addEventListen
 
 /* ---------- plano de estudo ---------- */
 const AULA = "https://triboconcursos.com.br/aluno/conteudo/conteudo/379074/";
+const OBMEP = "https://portaldaobmep.impa.br/index.php/modulo/ver?modulo=";
 const diaNum = s => { const [a, m, d] = s.split("-").map(Number); return Math.floor(Date.UTC(a, m - 1, d) / 864e5); };
 const SEMANA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const semana = n => SEMANA[(n + 4) % 7];
@@ -95,6 +96,7 @@ function detalheDia(x) {
   const nomes = x.a[0] === "erros" ? "os que você errou" : x.a.map(k => AREAS.find(a => a.id === k).nome).join("; ");
   return `<dl class="horas">${x.f.map((t, k) => `<div>${rot[k] ? `<dt>${rot[k]}</dt>` : ""}<dd>${esc(t)}</dd></div>`).join("")}</dl>
   ${(x.v || []).map(([g, l]) => `<p class="aulas"><span>Aulas, ${esc(g)}:</span> ${l.map(([n, id]) => `<a href="${AULA}${id}" target="_blank" rel="noopener">${esc(/^\d+$/.test(n) ? "aula " + n : n === "única" ? "aula única" : n)}</a>`).join(" ")}</p>`).join("")}
+  ${x.ob ? `<p class="aulas"><span>Vídeos, Portal da OBMEP:</span> ${x.ob.map(([n, m, q]) => `<a href="${OBMEP}${m}" target="_blank" rel="noopener">${esc(n)}</a>${q ? " " + esc(q) : ""}`).join("; ")}</p>` : ""}
   ${x.pr || x.o ? `<p class="dica">${x.pr ? `Prioridade ${x.pr}. ` : ""}${esc(x.o || "")}</p>` : ""}
   ${x.a.length ? `<button class="modo cards" data-c="${x.k}" ${cartasDoDia(x).length ? "" : "disabled"}><span class="nome">Flashcards: ${esc(nomes)}</span><span>10 min</span></button>` : ""}`;
 }
