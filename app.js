@@ -96,7 +96,7 @@ function detalheDia(x) {
   const nomes = x.a[0] === "erros" ? "os que você errou" : x.a.map(k => AREAS.find(a => a.id === k).nome).join("; ");
   return `<dl class="horas">${x.f.map((t, k) => `<div>${rot[k] ? `<dt>${rot[k]}</dt>` : ""}<dd>${esc(t)}</dd></div>`).join("")}</dl>
   ${(x.v || []).map(([g, l]) => `<p class="aulas"><span>Aulas, ${esc(g)}:</span> ${l.map(([n, id]) => `<a href="${AULA}${id}" target="_blank" rel="noopener">${esc(/^\d+$/.test(n) ? "aula " + n : n === "única" ? "aula única" : n)}</a>`).join(" ")}</p>`).join("")}
-  ${x.ob ? `<p class="aulas"><span>Vídeos, Portal da OBMEP:</span> ${x.ob.map(([n, m, q]) => `<a href="${OBMEP}${m}" target="_blank" rel="noopener">${esc(n)}</a>${q ? " " + esc(q) : ""}`).join("; ")}</p>` : ""}
+  ${x.ob ? `<p class="aulas"><span>Vídeos, Portal da OBMEP:</span> ${x.ob.map(([n, m, q]) => `<span class="video"><a href="${OBMEP}${m}" target="_blank" rel="noopener">${esc(n)}</a>${q ? `<small>${esc(q)}</small>` : ""}</span>`).join("")}</p>` : ""}
   ${x.pr || x.o ? `<p class="dica">${x.pr ? `Prioridade ${x.pr}. ` : ""}${esc(x.o || "")}</p>` : ""}
   ${x.a.length ? `<button class="modo cards" data-c="${x.k}" ${cartasDoDia(x).length ? "" : "disabled"}><span class="nome">Flashcards: ${esc(nomes)}</span><span>10 min</span></button>` : ""}`;
 }

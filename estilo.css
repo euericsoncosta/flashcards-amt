@@ -96,6 +96,9 @@ details p{white-space:pre-line}
 .aulas{margin-top:8px}
 .aulas span{color:var(--suave);font-size:.92rem}
 .aulas a{display:inline-block;padding:8px 8px 8px 0;font-weight:700;color:var(--ink-verde);text-underline-offset:3px}
+.aulas .video{display:block;color:inherit;font-size:inherit}
+.video a{padding-bottom:2px}
+.video small{display:block;font-size:.85rem}
 .cards{margin-top:10px;background:var(--chao)}
 .modo .nome{white-space:normal;color:var(--tinta);font-weight:700}
 .feito{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:6px;font-weight:700;cursor:pointer}
