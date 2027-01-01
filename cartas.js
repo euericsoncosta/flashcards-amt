@@ -1445,6 +1445,7 @@ const AREAS = [
    ["Numa dízima periódica simples, como se monta a fração geratriz?", "Numerador: o período. Denominador: um 9 para cada algarismo do período. Exemplo: 0,363636... = 36/99 = 4/11."],
    ["Qual é a fração geratriz de 0,41666...?", "Composta: (416 − 41)/900 = 375/900 = 5/12. Um 9 do período e dois zeros da parte não periódica."],
    ["Quanto vale a<sup>−n</sup>, com a ≠ 0?", "1/a<sup>n</sup>: o expoente negativo inverte a base. Aqui, a é a base e n é o expoente."],
+   ["Para a > 0, como se escreve a<sup>m/n</sup> com radical?", "Como a raiz de índice n de a<sup>m</sup>, em que m é inteiro e n é um natural maior que 1."],
    ["Como se simplifica √50?", "Fatore e retire o quadrado perfeito: √50 = √(25 · 2) = 5√2."],
    ["√(9 + 16) é igual a √9 + √16?", "Não. √(9 + 16) = √25 = 5, enquanto √9 + √16 = 7."],
    ["Qual é a diferença entre (−2)² e −2²?", "(−2)² = 4, pois o sinal entra na potência. Já −2² = −4, pois só o 2 é elevado."],
@@ -1464,7 +1465,7 @@ const AREAS = [
    ["Problema pede o maior número de kits iguais, sem sobra. MDC ou MMC?", "MDC, porque o número de grupos precisa dividir todas as quantidades."],
    ["Eventos periódicos voltarão a acontecer juntos. Calcula-se MDC ou MMC?", "MMC, porque o instante do encontro é múltiplo de todos os períodos."],
    ["O que relaciona MDC e MMC de dois naturais a e b?", "MDC(a, b) × MMC(a, b) = a × b. Vale para dois números; para três, em geral não vale."],
-   ["Menor natural que dividido por 4, 5 e 6 deixa resto 3: como achar?", "Tirando 3, ele é divisível pelos três: MMC(4, 5, 6) + 3 = 60 + 3 = 63."],
+   ["Qual é o menor natural maior que 3 que, dividido por 4, 5 e 6, deixa resto 3?", "Tirando 3, ele é divisível pelos três: MMC(4, 5, 6) + 3 = 60 + 3 = 63."],
    ["Quantos múltiplos de 7 há entre 100 e 500?", "De 105 = 7 · 15 até 497 = 7 · 71: 71 − 15 + 1 = 57. Não esqueça o + 1."],
   ]},
   { nome: "Equações do 1º e do 2º grau", cards: [
