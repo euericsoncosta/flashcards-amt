@@ -1,6 +1,13 @@
-# Flashcards AMT
+# Flashcards Itaitinga
 
-App de revisão para o concurso de Agente Municipal de Trânsito. HTML, CSS e JavaScript puros, sem instalação de pacotes.
+App de revisão para o concurso da Prefeitura de Itaitinga/CE (Edital nº 01/2026), com dois cargos. HTML, CSS e JavaScript puros, sem instalação de pacotes.
+
+| Cargo | Data da prova no app |
+| --- | --- |
+| Professor de Matemática (abre por padrão) | 21/03/2027 |
+| Agente Municipal de Trânsito (AMT) | 20/03/2027 |
+
+Cada cargo tem as suas áreas de cartões e questões e o seu plano de estudos por dia. As áreas comuns aparecem nos dois.
 
 ## Publicar no GitHub Pages
 
@@ -16,7 +23,9 @@ App de revisão para o concurso de Agente Municipal de Trânsito. HTML, CSS e Ja
 | --- | --- |
 | `cartas.js` | Os cartões, por área e tema. Cada linha é `["pergunta", "resposta"],` |
 | `questoes.js` | As questões de múltipla escolha |
-| `app.js` | O funcionamento. Data da prova, tamanho da rodada e intervalos estão no topo |
+| `plano.js` | O plano de estudos de cada cargo. `a` lista as áreas dos cartões do dia, ou `["erros"]` |
+| `placas.js` | Os desenhos das placas de trânsito |
+| `app.js` | O funcionamento. Cargos, datas de prova, tamanho da rodada e intervalos estão no topo |
 | `estilo.css` | A aparência |
 | `sw.js` | O uso sem internet |
 

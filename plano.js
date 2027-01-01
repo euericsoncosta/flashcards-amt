@@ -96,7 +96,7 @@ const PLANOS = [
   {"d": "2027-03-15", "h": 3, "f": ["Resumos dos Módulos 2, 3 e 4 (p. 219, 245 e 273)", "Refazer os erros dos três simulados; banco, questões 107 a 112", "Português: resumo (p. 77 e 78) e flashcards"], "a": ["port", "mnum", "mfun", "mfin"], "pr": "alta", "o": "Nada de conteúdo novo a partir daqui."},
   {"d": "2027-03-16", "h": 3, "f": ["Pedagógico: resumos dos Módulos 10 e 11 (p. 151 e 192)", "Refazer as questões erradas de Pedagógico; banco, RLM, questões 191 a 200", "Itaitinga: resumo (p. 35 e 36) e flashcards"], "a": ["ita", "pleg", "pdid"], "pr": "alta"},
   {"d": "2027-03-18", "h": 3, "f": ["Resumos dos Módulos 6, 7 e 8 (p. 338, 369 e 398)", "Fórmulas de áreas, volumes, juros, PA e PG, escritas de memória", "Português e Itaitinga: só os flashcards que errou"], "a": ["port", "ita", "mmat", "mgeo", "mana"], "pr": "alta"},
-  {"d": "2027-03-19", "h": 1, "f": ["Leve: reler as fórmulas que esqueceu na quinta"], "a": [], "pr": "alta", "o": "Antevéspera da prova. Durma cedo."},
+  {"d": "2027-03-19", "h": 1, "f": ["Leve: reler as fórmulas que esqueceu na quinta"], "a": ["erros"], "pr": "alta", "o": "Antevéspera da prova. Durma cedo."},
   {"d": "2027-03-21", "h": 0, "f": ["Prova de Professor: 60 questões, 4 horas"], "a": [], "o": "Mínimo de 50% em cada disciplina: 10 em Português, 3 em Itaitinga, 3 em RLM e 15 em Específicos."},
  ]},
 ];
