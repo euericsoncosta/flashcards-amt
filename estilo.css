@@ -84,8 +84,7 @@ details p{white-space:pre-line}
 .aviso{margin-top:10px;font-weight:700}
 @media (prefers-reduced-motion:reduce){.lado{transition:none}}
 
-.mono{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
-.ler .trecho.mono{display:block}
+.mono{display:block;margin-top:10px;font:600 .82rem/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto}
 
 /* plano de estudo */
 .hoje{background:var(--folha);border-radius:14px;padding:16px 16px 4px;margin-bottom:12px}

@@ -33,7 +33,8 @@ let cargo = "amt";
 try { const c = localStorage.getItem(CHAVE_CARGO); if (Object.hasOwn(CARGOS, c)) cargo = c; } catch (e) {}
 function escolheCargo(c) { cargo = c; aviso = ""; try { localStorage.setItem(CHAVE_CARGO, c); } catch (e) {} }
 const doCargo = (a, c = cargo) => a.cargos.includes(c);
-const matriz = i => i.q && i.area.grupo === "Matemática" && i.p.includes("\n") ? " mono" : "";  // matriz escrita em linhas
+// matriz escrita em linhas, depois de uma linha em branco: fica em fonte de largura fixa
+const corpo = i => { const k = i.p.indexOf("\n\n"); return i.q && i.area.grupo === "Matemática" && k > 0 ? `${fmt(i.p.slice(0, k))}<span class="mono">${fmt(i.p.slice(k + 2))}</span>` : fmt(i.p); };
 
 let mem = { v: 1, s: {}, p: {} };             // s[id] = { b: acertos seguidos, d: dia em que volta, e: errou na última vez }
                                        // p[dia] = 1: dia do plano marcado como feito
@@ -222,7 +223,7 @@ function telaArea(a) {
   liga("#qu", () => comecar(embaralha(qf.length ? qf : q).slice(0, LOTE), a.nome, volta));
   liga("#le", () => ir("#/ler/" + a.id));
 }
-const itemLista = (i, onde) => `<dt>${onde ? `<small>${esc(i.area.nome)}, ${esc(i.tema)}</small>` : ""}${placa(i)}<span class="trecho${matriz(i)}">${fmt(i.p)}</span></dt><dd>${fmt(i.r)}</dd>`;
+const itemLista = (i, onde) => `<dt>${onde ? `<small>${esc(i.area.nome)}, ${esc(i.tema)}</small>` : ""}${placa(i)}${corpo(i)}</dt><dd>${fmt(i.r)}</dd>`;
 function telaLer(a) {
   const ts = a.temas.filter(t => areaSel !== a || !temasSel.size || temasSel.has(t.nome));
   app.innerHTML = `<button class="volta" id="v">Voltar para ${esc(a.nome)}</button><h1>${esc(a.nome)}</h1>
@@ -259,7 +260,7 @@ function telaRodada() {
   if (i.q) {
     app.innerHTML = `<div class="sessao">${cab}<div class="questao"><p class="dica">${esc(i.area.nome)}</p>
     ${i.q.t ? `<details><summary>Texto da questão</summary><p>${fmt(i.q.t)}</p></details>` : ""}
-    <p class="enun${matriz(i)}">${fmt(i.p)}</p>${placa(i)}<div class="alts">${i.q.o.map((o, x) => `<button class="alt" data-o="${x}"><b>${"ABCDE"[x]}</b><span>${fmt(o)}</span></button>`).join("")}</div><div id="com" aria-live="polite"></div></div></div>`;
+    <p class="enun">${corpo(i)}</p>${placa(i)}<div class="alts">${i.q.o.map((o, x) => `<button class="alt" data-o="${x}"><b>${"ABCDE"[x]}</b><span>${fmt(o)}</span></button>`).join("")}</div><div id="com" aria-live="polite"></div></div></div>`;
     liga("[data-o]", e => {
       const x = +e.dataset.o, ok = x === i.q.c; registrar(i, ok ? 2 : 0, extra);
       app.querySelectorAll(".alt").forEach((b, y) => { b.disabled = true;
